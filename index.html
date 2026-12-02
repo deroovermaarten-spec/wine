@@ -635,6 +635,59 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
 .swipeback.on.r{background:var(--ok-soft);color:var(--ok)}
 .swipehint{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0}
 .swipehint[hidden]{display:none}
+/* Kelder opens with your wines: a quiet ask box, the filters in one row that slides sideways */
+.tonight.idle .askhead,.tonight.idle #askHint{display:none}
+.tonight.idle{padding-block:12px}
+.filterbar{display:flex;gap:8px;align-items:center;min-width:0}
+.filterbar[hidden]{display:none}
+.filterbar .viewsw{flex:none}
+#chips{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+#chips::-webkit-scrollbar{display:none}
+#chips > *{flex:none}
+.chip.fbtn{gap:5px}
+.chip.fbtn svg{width:14px;height:14px}
+.chip.fbtn b{min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--onaccent);font-size:.68rem;display:inline-grid;place-items:center}
+.chip.fbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.tools{align-items:center}
+.tools select{flex:1 1 140px}
+/* wines that are op: at the bottom, smaller and quieter, with Koop opnieuw */
+.ophead{display:flex;align-items:center;gap:10px;margin:8px 2px 0}
+.ophead::after{content:"";flex:1;height:1px;background:var(--line)}
+.card.isop .row{padding-block:12px;grid-template-columns:48px 1fr}
+.card.isop .thumb{width:48px;height:64px}
+.card.isop .row,.card.isop .crow{opacity:.72}
+.card.isop .name{font-size:1.12rem}
+.card.isop .stars button{font-size:.95em}
+.opnote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+.opnote .btn{padding:5px 11px}
+/* no photo: a little bottle in the colour of the wine */
+.thumb.ph{background:color-mix(in srgb,var(--c,var(--accent)) 13%,var(--surface))}
+.thumb.ph svg{width:42%;height:78%;overflow:visible}
+.thumb.ph .gl{fill:var(--c,var(--accent))}
+.thumb.ph .lb{fill:var(--surface);opacity:.9}
+.thumb.ph .fo{fill:var(--gold)}
+/* Inzichten: jump buttons that stay at the top, and cards that fold to their title */
+.insjump{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  margin:-6px -4px -4px;padding:8px 4px;background:var(--bg);transition:padding .2s}
+.insjump::-webkit-scrollbar{display:none}
+.insjump button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:.84rem;font-weight:600}
+.insjump button[aria-current="true"]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+@media (max-width:860px){body.fbon .insjump{padding-left:66px}}
+@media (min-width:601px){.insjump{top:calc(env(safe-area-inset-top,0px) + var(--tabsh,44px))}}
+.box.ifold > .ihead{cursor:pointer;display:flex;align-items:center;gap:10px}
+.box.ifold > .ihead .ichev{flex:none;width:18px!important;height:18px!important;margin-left:auto;color:var(--muted);transition:transform .2s}
+.box.ifold:not(.shut) > .ihead .ichev{transform:rotate(180deg)}
+.box.ifold.shut{gap:0}
+.box.ifold.shut > :not(.ihead){display:none!important}
+.box.ifold > .ihead:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.box.ifold > .ihead .ichev,.insjump{transition:none}}
+/* the floating buttons step aside while you scroll down, and come back as soon as you scroll up */
+.floatbottle,#toTop,#scanBtn{transition:opacity .25s,transform .25s,padding .2s}
+body.scrolldown .floatbottle.show{opacity:0;transform:translateY(-14px) scale(.85);pointer-events:none}
+body.scrolldown #toTop.show{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}
+body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.floatbottle,#toTop,#scanBtn{transition:none}}
 </style>
 
 <div class="wrap">
@@ -677,12 +730,18 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       <p class="hint" id="askHint">Wat drink je bij het eten, welke fles moet eerst op, wat koop je best bij? Tik op een wijn in het antwoord om hem te openen.</p>
       <div class="chat" id="chat" aria-live="polite"></div>
       <form class="askform" id="askform">
-        <textarea id="askq" rows="1" placeholder="Stel je vraag…" aria-label="Je vraag aan je kelder"></textarea>
+        <textarea id="askq" rows="1" placeholder="Vraag het aan je kelder…" aria-label="Je vraag aan je kelder"></textarea>
         <button class="btn sm" type="submit" id="askBtn">Vraag</button>
       </form>
     </div>
     <div class="box" id="drinkbox" hidden></div>
-    <div class="chips" id="chips" hidden></div>
+    <div class="filterbar" id="filterbar" hidden>
+      <div class="chips" id="chips"></div>
+      <div class="viewsw" role="group" aria-label="Weergave">
+        <button type="button" data-view="cards" aria-label="Kaarten" title="Kaarten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
+        <button type="button" data-view="compact" aria-label="Compacte lijst" title="Compacte lijst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+      </div>
+    </div>
     <div class="tools" id="tools" hidden>
       <select id="sort" aria-label="Sorteren">
         <option value="score">Hoogste score</option>
@@ -693,10 +752,6 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       </select>
       <select id="country" aria-label="Land"><option value="">Alle landen</option></select>
       <select id="grape" aria-label="Druif"><option value="">Alle druiven</option></select>
-      <div class="viewsw" role="group" aria-label="Weergave">
-        <button type="button" data-view="cards" aria-label="Kaarten" title="Kaarten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg></button>
-        <button type="button" data-view="compact" aria-label="Compacte lijst" title="Compacte lijst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
-      </div>
     </div>
     <p class="hint swipehint" id="swipeHint" hidden><span>Tip: veeg een wijn naar links om een fles af te boeken, naar rechts om er een open te zetten.</span><button class="link" type="button" id="swipeHintOk">Begrepen</button></p>
     <div class="list" id="list"></div>
@@ -844,7 +899,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
     });
     new IntersectionObserver(([e]) => {
       const on = !e.isIntersecting && e.boundingClientRect.top < 0;
-      fb.classList.toggle("show", on); fb.tabIndex = on ? 0 : -1;
+      fb.classList.toggle("show", on); fb.tabIndex = on ? 0 : -1; document.body.classList.toggle("fbon", on);
     }).observe(bottle);
   })();
   const get =() => { try{ const t = localStorage.getItem("mw_theme"); return t === "light" || t === "dark" ? t : "auto"; }catch{ return "auto"; } };
@@ -918,6 +973,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
   const COLORS = {rood:"Rood",wit:"Wit",rose:"Rosé",mousserend:"Mousserend",dessert:"Dessert"};
   let db=null, sample=null, col=null, wines=[], proefs=[], openIds=new Set();
   let searchOpen = false;
+  let toolsOpen = false; // the row with land, druif and sorteren under "Filters"
   let viewMode = "cards"; try{ if(localStorage.getItem("mw_view")==="compact") viewMode = "compact"; }catch(e){}
   let compareIds=[], dupFor=null;
   let tagFilter="", shareFor=null, shareMsg="", sharedId="", downloads=null; const APP_URL="https://claude.ai/artifact/PYMK2uNrCPb2GZpHEmpRrY";
@@ -1079,7 +1135,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       photoUrls.set(w.id, {p, u}); return u;
     }catch{ return p; }
   }
-  const thumb = w => w.photo?`<img class="thumb" src="${esc(photoSrc(w))}" alt="" loading="lazy" decoding="async">`:`<div class="thumb ph">${esc((w.name||"?")[0])}</div>`;
+  // No photo: a little bottle in the colour of the wine (bubbles get a golden foil)
+  const PHC = {rood:"--red",wit:"--white",rose:"--rose",mousserend:"--spark",dessert:"--dessert"};
+  const thumb = w => w.photo?`<img class="thumb" src="${esc(photoSrc(w))}" alt="" loading="lazy" decoding="async">`
+    :`<div class="thumb ph" style="--c:var(${PHC[w.color]||"--accent"})" aria-hidden="true"><svg viewBox="0 0 24 60"><path class="gl" d="M9.6 2h4.8v13.5c0 2.6 4.6 4.6 4.6 10.3V55a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V25.8c0-5.7 4.6-7.7 4.6-10.3z"/>${w.color==="mousserend"?`<path class="fo" d="M9.3 1.5h5.4v9.5H9.3z"/>`:""}<rect class="lb" x="7" y="33" width="10" height="13" rx="1"/></svg></div>`;
 
   // ---------- render ----------
   function render(){
@@ -1098,7 +1157,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
     if(!canSearch){ searchOpen = false; $("q").value = ""; }
     // On the wish list the search field is always there, right above the filters; elsewhere it opens from the header.
     const inline = canSearch && tab==="wens", sb = $("searchbar");
-    if(inline && sb.nextElementSibling !== $("chips")) $("chips").before(sb);
+    if(inline && sb.nextElementSibling !== $("filterbar")) $("filterbar").before(sb);
     else if(!inline && $("v_list").firstElementChild !== sb) $("v_list").prepend(sb);
     sb.classList.toggle("inline", inline);
     $("q").placeholder = inline ? "Zoek op naam, druif, tipgever…" : "Zoek op naam, streek, druif…";
@@ -1124,9 +1183,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
     renderChat();
 
     // filters
-    $("tools").hidden = pool.length < 2; $("chips").hidden = pool.length < 2;
+    // One row of chips that slides sideways; land, druif and sorteren sit behind "Filters" (with a count of what is on).
+    $("tools").hidden = pool.length < 2 || !toolsOpen; $("filterbar").hidden = pool.length < 2;
     const types = [...new Set(pool.map(w=>w.color).filter(c=>COLORS[c]))];
-    $("chips").innerHTML = `<button class="chip" data-type="" aria-pressed="${!typeFilter}">Alles</button>` +
+    const nOn = ($("country").value ? 1 : 0) + ($("grape").value ? 1 : 0) + ($("sort").value!=="score" ? 1 : 0);
+    $("chips").innerHTML = `<button class="chip fbtn" type="button" data-filters aria-expanded="${toolsOpen}" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters${nOn ? `<b aria-label="${nOn} aan">${nOn}</b>` : ""}</button>` +
+      `<button class="chip" data-type="" aria-pressed="${!typeFilter}">Alles</button>` +
       types.map(t=>`<button class="chip" data-type="${t}" aria-pressed="${typeFilter===t}"><span class="dot ${t}"></span>${COLORS[t]}</button>`).join("") +
       (tab==="kelder" && kelder.some(isReady) ? `<button class="chip" data-type="__ready" aria-pressed="${typeFilter==="__ready"}">Klaar om te drinken</button>` : "") +
       (tab==="kelder" ? `<button class="chip" data-type="__stock" aria-pressed="${typeFilter==="__stock"}">Op voorraad</button>` : "") +
@@ -1134,7 +1196,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       (window.mwPrefs?.has() ? `<button class="chip" data-type="__me" aria-pressed="${typeFilter==="__me"}">♥ Mijn smaak</button>` : "");
     const allTags = [...new Set(pool.flatMap(w=>w.tags))].sort((a,b)=>a.localeCompare(b,"nl"));
     if(tagFilter && !allTags.includes(tagFilter)) tagFilter="";
-    if(allTags.length){ $("chips").hidden=false; $("chips").innerHTML += `<span style="flex-basis:100%;height:0"></span>` + allTags.map(t=>`<button class="tag" data-tag="${esc(t)}" aria-pressed="${tagFilter===t}">#${esc(t)}</button>`).join(""); }
+    if(allTags.length){ $("filterbar").hidden=false; $("chips").innerHTML += allTags.map(t=>`<button class="tag" data-tag="${esc(t)}" aria-pressed="${tagFilter===t}">#${esc(t)}</button>`).join(""); }
     const cSel = $("country"), cur = cSel.value;
     const countries = [...new Set(pool.map(w=>w.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"nl"));
     // "Geen … ingevuld": the wines where that field is empty (also the target of the Kelder-DNA)
@@ -1163,6 +1225,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       : sort==="price" ? (priceNum(a)||999)-(priceNum(b)||999) || (a.tier||9)-(b.tier||9)
       : sort==="drink" ? ds(a)-ds(b)
       : sort==="recent" ? (b.createdAt||0)-(a.createdAt||0) : String(a.name).localeCompare(String(b.name),"nl")));
+    // Wines that are op (no bottle left, none open) go to the bottom of the cellar, under a little "Op" line.
+    opFirst = null;
+    if(tab==="kelder" && typeFilter!=="__drunk"){
+      const op = rows.filter(isOp);
+      if(op.length && op.length < rows.length){ rows = rows.filter(w => !isOp(w)).concat(op); opFirst = op[0]; opCount = op.length; }
+    }
 
     const list = $("list");
     if(!pool.length){
@@ -1298,7 +1366,14 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
 
   const PAGE = 40;
   let listRows = [], listShown = PAGE, listKey = "", moreObs = null;
-  const rowHTML = w => viewMode==="compact" && !openIds.has(w.id) ? compactHTML(w) : cardHTML(w);
+  let opFirst = null, opCount = 0;
+  const isOp = w => w.status==="kelder" && !w.stock && !w.openedAt;
+  const opHead = () => `<div class="ophead eyebrow">Op · ${opCount} wijn${opCount===1?"":"en"}</div>`;
+  const rowHTML = w => (w===opFirst ? opHead() : "") + (viewMode==="compact" && !openIds.has(w.id) ? compactHTML(w) : cardHTML(w));
+  // Op: is the same wine already on the wish list?
+  const opWished = w => wines.some(x => x.status==="wens" && sameWine(w, x));
+  const opNote = w => `<div class="opnote"><span>Op${w.drunk.length ? ` sinds ${esc(shortDate(w.drunk.slice().sort().pop()))}` : ""}</span>${opWished(w) ? `<span>· op je verlanglijst ✓</span>`
+    : canEdit() ? `<button class="btn ghost sm" type="button" data-again="${w.id}">♡ Koop opnieuw</button>` : ""}</div>`;
   const moreHTML = () => listRows.length > listShown ? `<button class="btn ghost sm" type="button" id="listMore" style="align-self:center;margin:6px 0">Toon meer (${listRows.length - listShown})</button>` : "";
   function showMore(){
     const b = $("listMore"); if(!b) return;
@@ -1326,7 +1401,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
   function compactHTML(w){
     const isK = w.status==="kelder", s = Math.round(w.score||0);
     const sub = [w.region, w.country].filter(Boolean).join(", ");
-    return `<article class="card" id="c_${w.id}" data-id="${w.id}">
+    return `<article class="card${isOp(w)?" isop":""}" id="c_${w.id}" data-id="${w.id}">
       <button class="crow" type="button" data-act="expand" data-id="${w.id}" aria-label="${esc(w.name)} openen">
         ${thumb(w)}
         <div style="min-width:0">
@@ -1366,6 +1441,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
       ["Plaats in kelder", isK ? w.loc : ""],["Gekocht",[w.shop, w.bought?fmtDate(w.bought):"", w.boughtQty?w.boughtQty+" fl.":""].filter(Boolean).join(" · ")]].filter(f=>f[1]);
     const ts = [...w.tastings, ...proefsOf(w).map(p => ({date:p.restDate, score:p.score, note:p.note, rest:p}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     const menu = menuFor===w.id ? `<div class="cmenu" role="group" aria-label="Meer voor ${esc(w.name)}">
+        ${isK && w.stock>0 && !w.openedAt && canEdit() ? `<button class="btn ghost sm" data-act="opentoggle" data-id="${w.id}" type="button">Fles openen</button>` : ""}
         <button class="btn ghost sm" data-act="edit" data-id="${w.id}" type="button">Bewerken</button>
         <button class="btn ghost sm" data-act="share" data-id="${w.id}" type="button">Delen of tippen</button>
         <button class="btn ghost sm" data-act="cmp" data-id="${w.id}" type="button">${compareIds.includes(w.id)?"Niet vergelijken":"Vergelijk"}</button>
@@ -1377,7 +1453,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
         <textarea id="tf_note" rows="2" placeholder="Hoe smaakte hij deze keer?" aria-label="Notitie"></textarea>
         <div class="cardfoot"><button class="link" type="button" data-act="t-cancel">Annuleren</button><button class="btn sm" type="button" data-act="t-save" data-id="${w.id}">Bewaar proefmoment</button></div>
       </div>` : "";
-    return `<article class="card${open?" open":""}${compareIds.includes(w.id)?" picked":""}" id="c_${w.id}" data-id="${w.id}">
+    const op = isOp(w) && !open;
+    return `<article class="card${open?" open":""}${op?" isop":""}${compareIds.includes(w.id)?" picked":""}" id="c_${w.id}" data-id="${w.id}">
       <button class="cmore" type="button" data-act="menu" data-id="${w.id}" aria-expanded="${menuFor===w.id}" aria-label="Meer acties" title="Meer">⋯</button>
       <div class="row">
         ${thumb(w)}
@@ -1394,7 +1471,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
           ${w.tags.some(t=>t!==tipTag(w))?`<div class="tags">${w.tags.filter(t=>t!==tipTag(w)).map(t=>`<button class="tag" type="button" data-act="tagf" data-tag="${esc(t)}" aria-pressed="${tagFilter===t}">#${esc(t)}</button>`).join("")}</div>`:""}
           ${tipHTML(w)}
           ${isK && w.loc ? `<span class="loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(w.loc)}</span>`:""}
-          ${d && isK ? `<div><span class="badge ${d.cls}">${d.label}</span></div>`:""}
+          ${d && isK && !op ? `<div><span class="badge ${d.cls}">${d.label}</span></div>`:""}
+          ${op ? opNote(w) : ""}
           ${w.pending ? `<div><span class="badge b-young" title="Claude vult deze wijn aan zodra het toestel waarmee je scande online is.">Wacht op herkenning</span></div>`
             : w.pendingErr ? `<div><span class="badge b-warn">${esc(w.pendingErr)}</span></div>` : ""}
           <div class="line2">
@@ -1403,7 +1481,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
                 <button type="button" data-act="minus" data-id="${w.id}" aria-label="Eén fles minder">−</button>
                 <span>${w.stock} fles${w.stock===1?"":"sen"}</span>
                 <button type="button" data-act="plus" data-id="${w.id}" aria-label="Eén fles meer">+</button></div>
-                ${w.stock>0 || w.openedAt ? `<button type="button" class="openchip${w.openedAt?" on":""}" data-act="opentoggle" data-id="${w.id}" aria-pressed="${!!w.openedAt}" title="${w.openedAt?"Tik als de fles op is":"Tik als je een fles opentrekt"}"><i></i>${w.openedAt?`Geopend · ${esc(shortDate(w.openedAt))}`:"Niet geopend"}</button>`:""}${w.openedAt && canEdit() ? `<button class="bedit" type="button" data-bedit="${w.id}" data-key="open" aria-label="Datum of status van de open fles aanpassen">${PENCIL}</button>` : ""}</div>`
+                ${w.openedAt ? `<button type="button" class="openchip${w.openedAt?" on":""}" data-act="opentoggle" data-id="${w.id}" aria-pressed="${!!w.openedAt}" title="${w.openedAt?"Tik als de fles op is":"Tik als je een fles opentrekt"}"><i></i>${w.openedAt?`Geopend · ${esc(shortDate(w.openedAt))}`:"Niet geopend"}</button>`:""}${w.openedAt && canEdit() ? `<button class="bedit" type="button" data-bedit="${w.id}" data-key="open" aria-label="Datum of status van de open fles aanpassen">${PENCIL}</button>` : ""}</div>`
               : `<button class="btn sm" type="button" data-act="bought" data-id="${w.id}">Gekocht</button>`}
           </div>
         </div>
@@ -1790,11 +1868,16 @@ Antwoord met ALLEEN één JSON-object in deze vorm: ${HOUSE_FIELDS}`;
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function toTop(){ window.scrollTo({top:0, behavior: reduceMotion() ? "auto" : "smooth"}); }
   $("toTop").addEventListener("click", toTop);
-  let scrollTick = false;
+  let scrollTick = false, lastY = scrollY;
   function onScroll(){
     if(scrollTick) return; scrollTick = true;
     requestAnimationFrame(() => {
       scrollTick = false;
+      // scrolling down: the floating buttons step aside; a little scroll back up brings them back
+      const dy = scrollY - lastY;
+      if(Math.abs(dy) > 6){ document.body.classList.toggle("scrolldown", dy > 0 && scrollY > 160); lastY = scrollY; }
+      if(scrollY < 160) document.body.classList.remove("scrolldown");
+      if(tab==="stats") insActive();
       // the long cellar and wish lists show it after more than a screen; shorter pages (events, insights) sooner
       const far = scrollY > innerHeight * (tab==="kelder" || tab==="wens" ? 1.2 : .5);
       const tt = $("toTop");
@@ -1970,7 +2053,7 @@ Antwoord met ALLEEN één JSON-object in deze vorm: ${HOUSE_FIELDS}`;
   // After a jump to a filtered list: scroll past the boxes on top, so the filter and the first wine are in view at once
   function toSelection(){
     requestAnimationFrame(() => {
-      const a = [$("searchbar"), $("chips"), $("list")].find(el => el && !el.hidden && el.offsetParent);
+      const a = [$("searchbar"), $("filterbar"), $("list")].find(el => el && !el.hidden && el.offsetParent);
       if(!a) return window.scrollTo({top:0});
       // the first free line on screen: below the sticky tabs (computer) and below "Terug naar Inzichten"
       const tabsEl = document.querySelector(".tabs"), ts = getComputedStyle(tabsEl);
@@ -2304,8 +2387,65 @@ Antwoord met ALLEEN één JSON-object in deze vorm: ${HOUSE_FIELDS}`;
         <div><button class="btn ghost sm" type="button" data-imp="1">Back-up terugzetten</button></div>
         <p class="hint" id="expMsg">${esc(expNote)}</p>
       </div>`;
+    foldStats(el);
     drawMap();
   }
+
+  // Inzichten: every card folds to its title (Kelder-DNA and Jouw wijnjaar start open), and a row of jump buttons
+  // stays at the top. What you opened is remembered on this device.
+  const INS_KEY = "mw_insopen";
+  let insOpen = new Set(["jouwwijnjaar"]); try{ const v = JSON.parse(localStorage.getItem(INS_KEY) || "null"); if(Array.isArray(v)) insOpen = new Set(v); }catch{}
+  const insKey = h => nrm(h.textContent.replace(/bèta|beta|\d+/gi, ""));
+  const CHEV = `<svg class="ichev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  function foldStats(el){
+    el.querySelectorAll(":scope > .box").forEach(box => {
+      if(box.id === "dnaBox") return; // redraws itself when you tap a colour
+      const h = box.querySelector("h2.sec"); if(!h) return;
+      let head = h; while(head.parentElement && head.parentElement !== box) head = head.parentElement;
+      const key = insKey(h); box.dataset.ins = key;
+      box.classList.add("ifold"); box.classList.toggle("shut", !insOpen.has(key));
+      head.classList.add("ihead"); head.setAttribute("role", "button"); head.tabIndex = 0;
+      head.setAttribute("aria-expanded", insOpen.has(key)); head.insertAdjacentHTML("beforeend", CHEV);
+    });
+    const groups = [...el.querySelectorAll(":scope > .insgrp")];
+    const wy = el.querySelector(":scope > .box.wy"), map = $("mapwrap")?.closest(".box");
+    const targets = [[groups[0], "In je kelder"], [groups[1], "Na het openen"], [wy, "Wijnjaar"], [map, "Kaart"], [groups[2], "Meer"]].filter(t => t[0]);
+    targets.forEach((t, i) => t[0].dataset.jump = i);
+    const bar = document.createElement("nav"); bar.className = "insjump"; bar.setAttribute("aria-label", "Spring naar");
+    bar.innerHTML = targets.map((t, i) => `<button type="button" data-jumpto="${i}">${t[1]}</button>`).join("");
+    if(groups[0]) groups[0].before(bar);
+    insActive();
+  }
+  function insSet(box, on){
+    const key = box.dataset.ins; box.classList.toggle("shut", !on);
+    box.querySelector(".ihead")?.setAttribute("aria-expanded", on);
+    on ? insOpen.add(key) : insOpen.delete(key);
+    try{ localStorage.setItem(INS_KEY, JSON.stringify([...insOpen])); }catch{}
+    if(on && box.contains($("mapwrap"))) drawMap();
+  }
+  // which jump button is lit: the last part whose top passed under the bar
+  function insActive(){
+    const bar = document.querySelector(".insjump"); if(!bar || tab!=="stats") return;
+    const edge = bar.getBoundingClientRect().bottom + 12; let cur = 0;
+    document.querySelectorAll("#v_stats [data-jump]").forEach(t => { if(t.getBoundingClientRect().top <= edge) cur = +t.dataset.jump; });
+    bar.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", +b.dataset.jumpto === cur));
+  }
+  $("v_stats").addEventListener("click", e => {
+    const j = e.target.closest("[data-jumpto]");
+    if(j){
+      const t = document.querySelector(`#v_stats [data-jump="${j.dataset.jumpto}"]`); if(!t) return;
+      if(t.classList.contains("shut")) insSet(t, true);
+      const bar = document.querySelector(".insjump"), off = bar.getBoundingClientRect().height + (parseFloat(getComputedStyle(bar).top) || 0) + 8;
+      scrollTo({top: t.getBoundingClientRect().top + scrollY - off, behavior: reduceMotion() ? "auto" : "smooth"});
+      return;
+    }
+    const h = e.target.closest(".box.ifold > .ihead");
+    if(h && !e.target.closest("button,a,select,input,label")) insSet(h.parentElement, h.parentElement.classList.contains("shut"));
+  });
+  $("v_stats").addEventListener("keydown", e => {
+    const h = e.target.closest?.(".box.ifold > .ihead");
+    if(h && e.target === h && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); insSet(h.parentElement, h.parentElement.classList.contains("shut")); }
+  });
 
   // ---------- map ----------
   let mapH = 0; // last height of the map, kept as room while it redraws
@@ -2744,9 +2884,9 @@ Laat een lege regel tussen de gerechten. Geen inleiding, geen afsluiter.`;
     try{
       const f = await askFact(THEMES[dayNum % THEMES.length], false);
       if(f){ fact = {...f, day:FACT_DAY}; seenTitles.push(f.titel); const keep = {cellar:factCellar(), day:FACT_DAY, fact:f}; try{ localStorage.setItem("wk_fact_last", JSON.stringify(keep)); localStorage.setItem("wk_fact_" + keep.cellar, JSON.stringify(keep)); }catch{} window.mwCloud?.saveFact?.(keep); }
-      else if(!fact) factErr = "Het weetje van vandaag kon niet geladen worden.";
     }catch(e){
-      if(!fact) factErr = limitMsg(e) || (e?.code==="rate_limited" ? "Claude is even niet beschikbaar. Het weetje volgt later." : e?.code==="not_granted" ? "" : "Het weetje van vandaag kon niet geladen worden.");
+      // Only the AI budget message gets a card; a weetje that just failed (offline, Claude busy…) stays away.
+      if(!fact) factErr = limitMsg(e) || "";
     }
     factBusy = false; renderFact();
   }
@@ -2783,6 +2923,7 @@ Wijnen (JSON): ${JSON.stringify(cellar)}`;
     return `<div class="askwines">${ws.map(w=>`<button class="drink" type="button" data-goto="${w.id}"><span class="t"><b>${esc(w.name)}</b>${w.vintage?` <span class="vint">${esc(w.vintage)}</span>`:""}</span><span class="badge ${w.status==="kelder"&&w.stock?"b-ok":"b-young"}">${w.status==="kelder" ? (w.stock?w.stock+" fl.":"op") : "verlanglijst"}</span></button>`).join("")}</div>`;
   }
   function renderChat(){
+    $("tonight").classList.toggle("idle", !chat.length);
     $("askHint").hidden = chat.length > 0;
     $("askNew").hidden = !chat.length || !!askCtl;
     $("askStop").hidden = !askCtl;
@@ -2937,7 +3078,7 @@ ${data}`;
     if(backTo && t === backTo){ if(history.state?.mwBack) history.back(); else goBack(); return; }
     hideBack();
     tab=t; typeFilter=""; tastingFor=null; render(); restoreScroll(t); });
-  $("chips").addEventListener("click", e => { const t=e.target.closest("[data-tag]"); if(t){ tagFilter = tagFilter===t.dataset.tag ? "" : t.dataset.tag; render(); return; } const b=e.target.closest("[data-type]"); if(!b) return; if(backTo==="drunk") hideBack(); typeFilter=b.dataset.type; render(); });
+  $("chips").addEventListener("click", e => { if(e.target.closest("[data-filters]")){ toolsOpen = !toolsOpen; render(); return; } const t=e.target.closest("[data-tag]"); if(t){ tagFilter = tagFilter===t.dataset.tag ? "" : t.dataset.tag; render(); return; } const b=e.target.closest("[data-type]"); if(!b) return; if(backTo==="drunk") hideBack(); typeFilter=b.dataset.type; render(); });
   $("searchBtn").addEventListener("click", () => {
     if(searchOpen){ searchOpen = false; $("q").value = ""; render(); return; }
     searchOpen = true; render();
@@ -3025,6 +3166,7 @@ ${data}`;
       if(act==="minus" && w.stock < had) undo(`Fles afgeboekt: ${w.name}`, () => { const q = stockPatch(w, 1); render(); return save(id, q); });
     } else if(act==="opentoggle"){
       if(!w) return;
+      menuFor = null;
       if(!w.openedAt){ const p = stockPatch(w, -1); w.openedAt = TODAY; tastingFor=id; resetDraft(); tastingScore=w.score||0; openIds.add(id); render(); save(id,{...p, openedAt:w.openedAt});
         undo(`Fles geopend: ${w.name}`, () => { const q = stockPatch(w, 1); w.openedAt = ""; if(tastingFor===id) tastingFor = null; render(); return save(id, {...q, openedAt:""}); }); }
       else { const was = w.openedAt; w.openedAt = ""; render(); save(id,{openedAt:""});

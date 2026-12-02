@@ -46,8 +46,15 @@
 .mwchips{display:flex;flex-wrap:wrap;gap:6px}
 .mwlab{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600}
 .mwsec select{font:inherit;font-size:.95rem;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.mwcheck{display:flex;gap:8px;align-items:center;font-size:.9rem;font-weight:600}
-.mwcheck input{width:18px;height:18px;accent-color:var(--accent)}
+.mwcheck{display:flex!important;flex-direction:row!important;gap:12px;align-items:center;justify-content:space-between;font-size:.9rem;font-weight:600;cursor:pointer}
+/* an on/off switch next to its text */
+.mwcheck input{order:2;flex:none;appearance:none;-webkit-appearance:none;margin:0;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.mwcheck input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.mwcheck input:checked{background:var(--accent)}
+.mwcheck input:checked::after{transform:translateX(18px)}
+.mwcheck input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mwcheck input:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){.mwcheck input,.mwcheck input::after{transition:none}}
 .rmrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rmon{display:inline-flex;gap:6px;align-items:center;font-weight:600;color:var(--ok)}
 .mwsec .btn svg{width:16px;height:16px}
