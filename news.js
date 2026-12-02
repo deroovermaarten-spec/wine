@@ -13,6 +13,17 @@
  */
 (() => {
   const NEWS = [
+    {date: "2026-12-02",
+      big: {icon: "glass", title: "Je kelder is rustiger", text: "Je wijnen staan nu hoger op het scherm. Een fles openen doe je door de wijn naar rechts te vegen of via ⋯ › Fles openen. Wijnen die op zijn, staan onderaan."},
+      items: [
+        "Kelder opent sneller met je wijnen: “Vraag het aan je kelder” is één invulregel, en de filters staan op één rij die je opzij veegt. Land, druif en sorteren zitten achter de knop “Filters”, met een getal als er iets aan staat. Lukt het weetje van de dag niet (bv. zonder internet), dan zie je geen foutmelding meer.",
+        "Wijnen waarvan geen fles meer in huis is, staan onderaan je kelder onder “Op”, kleiner en wat lichter, met meteen een knop “Koop opnieuw”. Staat hij al op je verlanglijst, dan zie je dat.",
+        "De knop “Niet geopend” op elke wijn is weg. Een fles openen doe je door de wijn naar rechts te vegen, via ⋯ › Fles openen of bij “Klaar om te drinken”. Staat er een fles open, dan zie je zoals voorheen “Geopend” met de datum.",
+        "Wijnen zonder foto krijgen een flesje in de kleur van de wijn in plaats van een letter.",
+        "Inzichten is overzichtelijker: bovenaan staan knoppen om meteen naar In je kelder, Na het openen, je wijnjaar, de kaart of Meer te springen, en elke kaart klapt dicht tot zijn titel. Tik op een titel om hem te openen; de app onthoudt wat je openzette.",
+        "De knoppen die boven je lijst zweven (Scan, naar boven en het flesje) gaan even opzij terwijl je naar beneden scrolt, zodat ze niets bedekken. Scrol een klein beetje terug en ze zijn er weer.",
+        "In Instellingen is “Leden mogen wijnen toevoegen en aanpassen” nu een gewone aan/uit-schakelaar."
+      ]},
     {date: "2026-11-20",
       items: [
         "Op je verlanglijst zie je nu meteen welke wijnen iemand je tipte: ze dragen een goudkleurig kaartje met een cadeautje, bv. “Tip van Anna”. Ook in de compacte lijst. Wat je zelf toevoegde, heeft dat kaartje niet.",
