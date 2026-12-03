@@ -452,7 +452,7 @@
     const S = window.mwSkin; if(!S) return "";
     const cur = S.get();
     return `<section class="mwsec">${head("spark", "Sfeer", `<small>dit toestel</small>`)}
-      <p>Kies een zuiderse kleur voor de app. Dag- en nachtmodus blijven werken.</p>
+      <p>Kies een sfeer voor de app: zuiders, of gezellig winters. Dag- en nachtmodus blijven werken.</p>
       <div class="mwskins">${S.list.map(k => `<button type="button" class="mwskin" data-a="skin" data-id="${k.id}" aria-pressed="${k.id === cur}">
         <span class="sw" aria-hidden="true">${k.c.map(c => `<i style="background:${c}"></i>`).join("")}</span>
         <b>${k.id === cur ? ico("check") : ""}${esc(k.name)}</b><small>${esc(k.where)}</small></button>`).join("")}</div>

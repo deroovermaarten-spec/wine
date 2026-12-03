@@ -13,6 +13,10 @@
  */
 (() => {
   const NEWS = [
+    {date: "2026-12-03",
+      items: [
+        "Nieuwe sfeer voor de koude dagen: Winter, met diep glühweinrood, dennengroen en een paar sneeuwvlokjes die traag naar beneden dwarrelen bovenaan het scherm. Kies hem bij Instellingen › App › Sfeer, overdag en ’s avonds."
+      ]},
     {date: "2026-12-02",
       big: {icon: "glass", title: "Je kelder is rustiger", text: "Je wijnen staan nu hoger op het scherm. Een fles openen doe je door de wijn naar rechts te vegen of via ⋯ › Fles openen. Wijnen die op zijn, staan onderaan."},
       items: [

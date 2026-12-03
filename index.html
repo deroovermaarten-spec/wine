@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>try{var t=localStorage.getItem("mw_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var k=localStorage.getItem("mw_skin");if(/^(amalfi|provence|santorini|toscane|andalusie)$/.test(k||""))document.documentElement.dataset.skin=k;}catch(e){}</script>
+<script>try{var t=localStorage.getItem("mw_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var k=localStorage.getItem("mw_skin");if(/^(amalfi|provence|santorini|toscane|andalusie|winter)$/.test(k||""))document.documentElement.dataset.skin=k;}catch(e){}</script>
 <title>Mijn wijnkelder</title><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preload" href="fonts/TitilliumWeb-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/BodoniModa-normal-500-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -65,6 +65,19 @@
   --bg:#1a1210; --surface:#241915; --ink:#f8ede0; --muted:#b5a291; --line:#3e2d25; --accent:#f08a46; --accent-soft:#3d2414; --olive:#7fa8e0; --gold:#eec055; --onaccent:#1a1210; --land:#3e2d25; --sea:#141a24; --deco:radial-gradient(80% 400px at 100% 0,rgba(240,138,70,.10),transparent 70%)}}
 :root[data-skin="andalusie"][data-theme="dark"]{
   --bg:#1a1210; --surface:#241915; --ink:#f8ede0; --muted:#b5a291; --line:#3e2d25; --accent:#f08a46; --accent-soft:#3d2414; --olive:#7fa8e0; --gold:#eec055; --onaccent:#1a1210; --land:#3e2d25; --sea:#141a24; --deco:radial-gradient(80% 400px at 100% 0,rgba(240,138,70,.10),transparent 70%)}
+:root[data-skin="winter"]{
+  --bg:#f3eee7; --surface:#fdfaf6; --ink:#2b1e1e; --muted:#75685f; --line:#e2d8cc; --accent:#8e1f2f; --accent-soft:#f1dcdc; --olive:#2f5a43; --gold:#b8892a; --onaccent:#fffaf4; --land:#e6ddd1; --sea:#f6f2ec; --snow:rgba(122,140,160,.42); --deco:radial-gradient(90% 420px at 100% 0,rgba(196,140,40,.20),transparent 70%),radial-gradient(70% 380px at 0 0,rgba(47,90,67,.12),transparent 70%)}
+@media (prefers-color-scheme:dark){:root[data-skin="winter"]:not([data-theme="light"]){
+  --bg:#131518; --surface:#1c1f23; --ink:#f2ece5; --muted:#a6a8ab; --line:#2d3237; --accent:#e27b84; --accent-soft:#3b1e24; --olive:#8fc0a0; --gold:#e6bd62; --onaccent:#131518; --land:#2d3237; --sea:#101215; --snow:rgba(255,255,255,.45); --deco:radial-gradient(90% 420px at 100% 0,rgba(230,189,98,.10),transparent 70%),radial-gradient(70% 380px at 0 0,rgba(226,123,132,.08),transparent 70%)}}
+:root[data-skin="winter"][data-theme="dark"]{
+  --bg:#131518; --surface:#1c1f23; --ink:#f2ece5; --muted:#a6a8ab; --line:#2d3237; --accent:#e27b84; --accent-soft:#3b1e24; --olive:#8fc0a0; --gold:#e6bd62; --onaccent:#131518; --land:#2d3237; --sea:#101215; --snow:rgba(255,255,255,.45); --deco:radial-gradient(90% 420px at 100% 0,rgba(230,189,98,.10),transparent 70%),radial-gradient(70% 380px at 0 0,rgba(226,123,132,.08),transparent 70%)}
+/* Winter: a few snowflakes drift slowly behind the top of the page, fading out further down */
+:root[data-skin="winter"] body::after{content:"";position:fixed;inset:0 0 auto;height:420px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,var(--snow) 1.3px,transparent 1.9px),radial-gradient(circle,var(--snow) 1px,transparent 1.5px),radial-gradient(circle,var(--snow) 1.8px,transparent 2.4px);
+  background-size:97px 89px,61px 67px,173px 151px;background-position:13px 7px,41px 33px,80px 58px;
+  -webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent);animation:mwsnow 70s linear infinite}
+@keyframes mwsnow{to{background-position:43px 363px,61px 435px,120px 662px}}
+@media (prefers-reduced-motion:reduce){:root[data-skin="winter"] body::after{animation:none}}
 body{background:var(--bg);background-image:var(--deco,none);background-repeat:no-repeat;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:640px;margin:0 auto;padding-block:28px 120px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -922,7 +935,8 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     {id: "provence", name: "Provence", where: "lavendel en olijven", c: ["#eeeaf1", "#6b4c9a", "#5f6e32"]},
     {id: "santorini", name: "Santorini", where: "witte muren, blauwe zee", c: ["#f4f7fa", "#0d5fa6", "#b8336a"]},
     {id: "toscane", name: "Toscane", where: "terracotta en cipressen", c: ["#f3e6d6", "#b0502a", "#3f5a32"]},
-    {id: "andalusie", name: "Andalusië", where: "sinaasappels en azulejos", c: ["#faf3e6", "#b4500f", "#1f4f8a"]}
+    {id: "andalusie", name: "Andalusië", where: "sinaasappels en azulejos", c: ["#faf3e6", "#b4500f", "#1f4f8a"]},
+    {id: "winter", name: "Winter", where: "glühwein, dennen en sneeuw", c: ["#f3eee7", "#8e1f2f", "#2f5a43"]}
   ];
   const getSkin = () => { try{ const k = localStorage.getItem("mw_skin"); return SKINS.some(x => x.id && x.id === k) ? k : ""; }catch{ return ""; } };
   window.mwSkin = {
