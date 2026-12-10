@@ -15,6 +15,7 @@
   const NEWS = [
     {date: "2026-12-10",
       items: [
+        "Is er een nieuwe versie van de app, dan zie je weer bovenaan “Er is een nieuwe versie van de app” met de knop Vernieuwen, in plaats van dat de app ongemerkt wisselt. Zo verlies je nooit wat je aan het invullen was. De app opent ook sneller, want hij gebruikt wat al op je telefoon staat.",
         "Geef je een wijn sterren, dan blijft hij nu staan waar hij stond, in plaats van meteen naar zijn nieuwe plek in de lijst te springen. Wissel je van tabblad, filter of sortering, dan staat alles weer op volgorde."
       ]},
     {date: "2026-12-03",
