@@ -1,39 +1,78 @@
 name: Publish to GitHub Pages
 
+# Publishes the app, plus a preview of every open pull request at <site>/pr/<number>/,
+# so a change can be tried on a phone before it is merged. The preview link is put on the pull request.
+# If publishing fails, an issue "Publiceren mislukt" is opened (and closed again after the next success).
 on:
   push:
     branches: [main, claude/project-thread-1p4lh5]
+  # pull_request_target: runs this file as it is on the main branch, which may publish to GitHub Pages.
+  # The pull request's files are only copied into pr/<number>/, never run here.
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
+  pull-requests: write
 
+# One publish at a time; a newer one waits and then publishes everything again (app + all previews).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.live.outputs.url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      PR: ${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The app itself always comes from the main branch; pull requests only go into pr/<number>/.
+          ref: ${{ github.event_name == 'push' && github.sha || github.event.repository.default_branch }}
       - uses: actions/configure-pages@v5
+      - name: Find open pull requests
+        # Only branches of this repository, never forks: a preview runs on the same website as the app.
+        run: |
+          gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == env.REPO) | "\(.number) \(.head.sha)"' > "$RUNNER_TEMP/prs.txt"
+          cat "$RUNNER_TEMP/prs.txt"
       - name: Collect site files
-        run: |
-          mkdir _site
-          rsync -a --exclude .git --exclude .github --exclude .claude --exclude README.md --exclude CLAUDE.md --exclude firestore.rules --exclude worker ./ _site/
-      - name: Stamp the app version
-        # Every publish gets its own cache name, so phones always pick up the new files.
-        run: |
-          sed -i "s/__BUILD__/${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}/" _site/sw.js
-          grep -q '__BUILD__' _site/sw.js && { echo "version stamp failed"; exit 1; } || true
+        run: bash .github/scripts/build-site.sh _site "$RUNNER_TEMP/prs.txt"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub sometimes can't find the files it was just given ("No artifacts named github-pages"): try once more.
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Check that it is live
+        id: live
+        run: |
+          url="${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/check-live.sh "$url" _site "$RUNNER_TEMP/prs.txt"
+      - name: Put the preview link on each pull request
+        continue-on-error: true
+        run: bash .github/scripts/comment-previews.sh "${{ steps.live.outputs.url }}" "$RUNNER_TEMP/prs.txt"
+      - name: Report a failed publish
+        if: failure()
+        run: bash .github/scripts/report.sh failed
+      - name: Close an earlier failure report
+        if: success()
+        run: bash .github/scripts/report.sh ok
