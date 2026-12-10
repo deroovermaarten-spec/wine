@@ -13,6 +13,10 @@
  */
 (() => {
   const NEWS = [
+    {date: "2026-12-10",
+      items: [
+        "Geef je een wijn sterren, dan blijft hij nu staan waar hij stond, in plaats van meteen naar zijn nieuwe plek in de lijst te springen. Wissel je van tabblad, filter of sortering, dan staat alles weer op volgorde."
+      ]},
     {date: "2026-12-03",
       items: [
         "Nieuwe sfeer voor de koude dagen: Winter, met diep glühweinrood, dennengroen en een paar sneeuwvlokjes die traag naar beneden dwarrelen bovenaan het scherm. Kies hem bij Instellingen › App › Sfeer, overdag en ’s avonds."
