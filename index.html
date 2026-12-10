@@ -701,43 +701,6 @@ body.scrolldown .floatbottle.show{opacity:0;transform:translateY(-14px) scale(.8
 body.scrolldown #toTop.show{opacity:0;transform:translateY(16px) scale(.9);pointer-events:none}
 body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.floatbottle,#toTop,#scanBtn{transition:none}}
-/* ---- a little life: small animations on what you tap (all off with "reduce motion") ----
-   fx() in the script puts the class on; --fxt keeps an animation going where it was when the list redraws. */
-/* panels slide up from the bottom, the page behind dims softly */
-.sheet:not([hidden]){animation:mwfade .2s ease-out}
-.sheet:not([hidden]) > .panel{animation:mwrise .34s cubic-bezier(.2,.9,.3,1)}
-@keyframes mwfade{from{background:rgba(20,10,18,0)}}
-@keyframes mwrise{from{transform:translateY(40px);opacity:.4}}
-/* another tab: the page fades in and the cards come in one after the other */
-#v_stats.mwin,#v_proef.mwin{animation:mwfadeup .3s ease-out}
-.mwin .list > *{animation:mwfadeup .38s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--fxd,0ms) + var(--fxt,0ms))}
-.mwin .list > :nth-child(2){--fxd:40ms}.mwin .list > :nth-child(3){--fxd:80ms}.mwin .list > :nth-child(4){--fxd:120ms}
-.mwin .list > :nth-child(5){--fxd:160ms}.mwin .list > :nth-child(n+6){--fxd:200ms}
-@keyframes mwfadeup{from{opacity:0;transform:translateY(10px)}}
-/* the tab icon you pick does a small hop */
-.tabs .ti.hop{animation:mwhop .42s cubic-bezier(.3,1.6,.5,1)}
-@keyframes mwhop{0%{transform:none}40%{transform:translateY(-5px) scale(1.12)}}
-/* stars light up one by one when you give a score */
-.stars.pop button.on{animation:mwstar .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--fxd,0ms) + var(--fxt,0ms))}
-.stars.pop button:nth-child(2){--fxd:50ms}.stars.pop button:nth-child(3){--fxd:100ms}
-.stars.pop button:nth-child(4){--fxd:150ms}.stars.pop button:nth-child(5){--fxd:200ms}
-@keyframes mwstar{0%{transform:scale(.4) rotate(-30deg);opacity:.2}60%{transform:scale(1.4) rotate(8deg);opacity:1}100%{transform:none}}
-/* bottles in stock: the number rolls up or down */
-.stock span.up,.stock span.down{animation:mwup .32s cubic-bezier(.2,.9,.3,1) both;animation-delay:var(--fxt,0ms)}
-.stock span.down{animation-name:mwdown}
-@keyframes mwup{from{transform:translateY(70%);opacity:0}}
-@keyframes mwdown{from{transform:translateY(-70%);opacity:0}}
-/* opening a bottle: the cork pops out of the chip */
-.openchip{position:relative;overflow:visible}
-.openchip.pop{animation:mwchip .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--fxt,0ms)}
-.openchip.pop::after{content:"";position:absolute;left:10px;top:2px;width:8px;height:12px;border-radius:2px 2px 3px 3px;background:var(--gold);
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);animation:mwcork .85s cubic-bezier(.2,.7,.4,1) both;animation-delay:var(--fxt,0ms);pointer-events:none}
-@keyframes mwchip{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:none}}
-@keyframes mwcork{0%{transform:translate(0,0) rotate(0);opacity:1}55%{transform:translate(16px,-34px) rotate(200deg);opacity:1}100%{transform:translate(26px,-6px) rotate(330deg);opacity:0}}
-/* a wine you just added lands with a soft glow */
-.card.landed{animation:mwland .9s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--fxt,0ms)}
-@keyframes mwland{0%{transform:scale(.96);opacity:0;box-shadow:0 0 0 0 var(--accent)}40%{transform:none;opacity:1;box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow)}}
-@media (prefers-reduced-motion:reduce){.sheet,.sheet > .panel,.mwin,.mwin .list > *,.tabs .ti.hop,.stars.pop button,.stock span,.openchip.pop,.openchip.pop::after,.card.landed{animation:none!important}}
 </style>
 
 <div class="wrap">
@@ -1167,23 +1130,6 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
   }
   function windowText(w){ return w.from && w.to ? `${w.from}–${w.to}` : w.from ? `vanaf ${w.from}` : w.to ? `tot ${w.to}` : (w.window||""); }
 
-  // Play a short animation: put class `cls` on the element that matches `sel` (nothing with "reduce motion").
-  // The list redraws itself often (a save comes back a moment later), so after every redraw fxAgain() puts the
-  // class back on the new element, with --fxt set so the animation carries on where it was instead of restarting.
-  const fxLive = [];
-  function fx(sel, cls, ms = 900){
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = document.querySelector(sel); if(!el) return;
-    for(let i = fxLive.length - 1; i >= 0; i--) if(fxLive[i].sel === sel && fxLive[i].cls === cls) fxLive.splice(i, 1);
-    const e = {sel, cls, t0: performance.now(), ms}; fxLive.push(e);
-    el.style.setProperty("--fxt", "0ms"); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
-    setTimeout(() => { const i = fxLive.indexOf(e); if(i < 0) return; fxLive.splice(i, 1); document.querySelector(sel)?.classList.remove(cls); }, ms);
-  }
-  function fxAgain(){
-    const now = performance.now();
-    fxLive.forEach(e => { const el = document.querySelector(e.sel); if(!el) return;
-      el.style.setProperty("--fxt", Math.round(e.t0 - now) + "ms"); el.classList.add(e.cls); });
-  }
   function starsHTML(n, ro){
     let h = `<div class="stars${ro?" ro":""}" ${ro?`aria-label="${n} van 5"`:'role="group" aria-label="Score"'}>`;
     for(let i=1;i<=5;i++) h+=`<button type="button" data-s="${i}" class="${i<=n?"on":""}" ${ro?'tabindex="-1" aria-hidden="true"':`aria-label="${i} ster${i>1?"ren":""}"`}>★</button>`;
@@ -1210,7 +1156,6 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
 
   // ---------- render ----------
   function render(){
-    if(fxLive.length) queueMicrotask(fxAgain);
     if(tab !== shownTab){ if(shownTab) tabScroll[shownTab] = scrollY; shownTab = tab; if(tab === "stats") hideBack(); }
     $("collapseAll").hidden = true;
     const kelder = wines.filter(w=>w.status==="kelder"), wens = wines.filter(w=>w.status==="wens");
@@ -3146,8 +3091,7 @@ ${data}`;
     const t = b.dataset.tab;
     if(backTo && t === backTo){ if(history.state?.mwBack) history.back(); else goBack(); return; }
     hideBack();
-    tab=t; typeFilter=""; tastingFor=null; render(); restoreScroll(t);
-    fx(`#t_${t} .ti`, "hop", 500); fx(t==="kelder"||t==="wens" ? "#v_list" : "#v_"+t, "mwin", 700); });
+    tab=t; typeFilter=""; tastingFor=null; render(); restoreScroll(t); });
   $("chips").addEventListener("click", e => { if(e.target.closest("[data-filters]")){ toolsOpen = !toolsOpen; render(); return; } const t=e.target.closest("[data-tag]"); if(t){ tagFilter = tagFilter===t.dataset.tag ? "" : t.dataset.tag; render(); return; } const b=e.target.closest("[data-type]"); if(!b) return; if(backTo==="drunk") hideBack(); typeFilter=b.dataset.type; render(); });
   $("searchBtn").addEventListener("click", () => {
     if(searchOpen){ searchOpen = false; $("q").value = ""; render(); return; }
@@ -3225,22 +3169,19 @@ ${data}`;
       if(w && window.mwEvents) window.mwEvents.pickFor(w);
     } else if(act==="rate"){
       const s = e.target.closest("[data-s]"); if(!s||!w) return;
-      const n=+s.dataset.s, up = w.score!==n, p = scorePatch(w, up ? n : n-1); render(); save(id, p);
-      if(up) fx(`[data-act="rate"][data-id="${id}"] .stars`, "pop", 700);
+      const n=+s.dataset.s, p = scorePatch(w, w.score===n ? n-1 : n); render(); save(id, p);
     } else if(act==="tstar"){
       const s = e.target.closest("[data-s]"); if(!s) return;
       const n=+s.dataset.s; tastingScore = tastingScore===n?n-1:n;
-      t.innerHTML = starsHTML(tastingScore,false); if(tastingScore===n) fx(`[data-act="tstar"] .stars`, "pop", 700);
+      t.innerHTML = starsHTML(tastingScore,false);
     } else if(act==="plus"||act==="minus"){
       if(!w) return;
       const had = w.stock, p = stockPatch(w, act==="plus"?1:-1); render(); save(id, p);
-      if(w.stock !== had) fx(`#c_${id} .stock span`, act==="plus" ? "up" : "down", 400);
       if(act==="minus" && w.stock < had) undo(`Fles afgeboekt: ${w.name}`, () => { const q = stockPatch(w, 1); render(); return save(id, q); });
     } else if(act==="opentoggle"){
       if(!w) return;
       menuFor = null;
       if(!w.openedAt){ const p = stockPatch(w, -1); w.openedAt = TODAY; tastingFor=id; resetDraft(); tastingScore=w.score||0; openIds.add(id); render(); save(id,{...p, openedAt:w.openedAt});
-        fx(`#c_${id} .openchip`, "pop", 900);
         undo(`Fles geopend: ${w.name}`, () => { const q = stockPatch(w, 1); w.openedAt = ""; if(tastingFor===id) tastingFor = null; render(); return save(id, {...q, openedAt:""}); }); }
       else { const was = w.openedAt; w.openedAt = ""; render(); save(id,{openedAt:""});
         undo(`Fles is op: ${w.name}`, () => { w.openedAt = was; render(); return save(id, {openedAt:was}); }); }
@@ -3411,7 +3352,7 @@ ${data}`;
   }
   let formScore=0;
   function paintFormStars(){ $("f_stars").innerHTML = starsHTML(formScore,false).replace(/^<div[^>]*>|<\/div>$/g,""); }
-  $("f_stars").addEventListener("click", e => { const s=e.target.closest("[data-s]"); if(!s) return; const n=+s.dataset.s; formScore=formScore===n?n-1:n; paintFormStars(); if(formScore===n) fx("#f_stars", "pop", 700); });
+  $("f_stars").addEventListener("click", e => { const s=e.target.closest("[data-s]"); if(!s) return; const n=+s.dataset.s; formScore=formScore===n?n-1:n; paintFormStars(); });
   function paintTagSugg(){
     const have = $("f_tags").value.split(",").map(x=>x.trim().toLowerCase());
     const all = [...new Set(wines.flatMap(w=>w.tags))].filter(t=>!have.includes(t.toLowerCase())).slice(0,10);
@@ -3524,7 +3465,6 @@ Zet "recognized" op false als er geen wijnetiket op de foto staat.`;
     const ref = col.doc(); return {ref, done: commit(ref.set(w))};
   }
 
-  let landed = null;
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
     const w = readForm();
@@ -3543,12 +3483,11 @@ Zet "recognized" op false als er geen wijnetiket op de foto staat.`;
       }
       else {
         const wish = w.status==="proef" && $("f_wish").checked;
-        const {ref, done} = newWine(w); await done; openIds.add(ref.id); tab = w.status; landed = ref.id;
+        const {ref, done} = newWine(w); await done; openIds.add(ref.id); tab = w.status;
         if(wish) proefToWish({...w, id: ref.id});
         if(w.status==="proef") proefView = "bezoek";
       }
       closeSheet(); render();
-      if(landed){ fx($("c_"+landed) ? "#c_"+landed : "#r_"+landed, "landed", 1000); landed = null; }
     }catch(err){ saveErr(err); }
     finally{ $("save").disabled=false; }
   });

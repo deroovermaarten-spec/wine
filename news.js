@@ -13,10 +13,6 @@
  */
 (() => {
   const NEWS = [
-    {date: "2026-12-09",
-      items: [
-        "De app beweegt wat meer: sterren lichten één voor één op als je een score geeft, het aantal flessen rolt op of af, bij een fles openen springt er een kurkje uit, en een nieuwe wijn landt met een zachte gloed. Andere tabbladen en invulschermen schuiven er rustig in. Staat op je toestel “Minder beweging” aan, dan blijft alles stil."
-      ]},
     {date: "2026-12-03",
       items: [
         "Nieuwe sfeer voor de koude dagen: Winter, met diep glühweinrood, dennengroen en een paar sneeuwvlokjes die traag naar beneden dwarrelen bovenaan het scherm. Kies hem bij Instellingen › App › Sfeer, overdag en ’s avonds."
