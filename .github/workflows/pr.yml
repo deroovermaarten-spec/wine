@@ -13,4 +13,4 @@ jobs:
   signal:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Pull request #${{ github.event.pull_request.number }} ${{ github.event.action }}; previews are refreshed by 'Publish to GitHub Pages'."
+      - run: echo "Pull request ${{ github.event.pull_request.number }} ${{ github.event.action }}, previews follow in Publish to GitHub Pages"
