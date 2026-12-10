@@ -17,6 +17,7 @@ const LIB_FILES = ["vendor/firebase/firebase-app-compat.js", "vendor/firebase/fi
   "fonts/TitilliumWeb-normal-600-latin.woff2", "fonts/TitilliumWeb-normal-600-latin-ext.woff2",
   "fonts/TitilliumWeb-normal-700-latin.woff2", "fonts/TitilliumWeb-normal-700-latin-ext.woff2",
   "fonts/IBMPlexMono-normal-500-latin.woff2", "fonts/IBMPlexMono-normal-500-latin-ext.woff2"];
+const PREVIEWS = new URL("pr/", self.registration.scope).pathname;
 const isLib = url => url.origin === location.origin && /\/(vendor|fonts)\//.test(url.pathname);
 
 self.addEventListener("install", e => {
@@ -42,6 +43,9 @@ self.addEventListener("fetch", e => {
   // The pdf/excel libraries from the CDN: keep a copy once loaded.
   const cdn = url.hostname === "cdnjs.cloudflare.com";
   if (!same && !cdn) return;
+  // Previews of a pull request live under ./pr/<number>/ with their own (cache-less) worker: leave them alone,
+  // so a preview never ends up in the cache of the real app.
+  if (same && url.pathname.startsWith(PREVIEWS)) return;
 
   if (same && req.mode === "navigate") {
     // Page: try the network first so updates arrive, fall back to the cached copy offline.

@@ -139,7 +139,7 @@ Bestaande wijnen op de telefoon zet je over met "Zet ze in deze kelder" in het k
 | `fonts/` | De lettertypes, zelf gehost zodat ze offline werken |
 | `world.json` | Wereldkaart voor Inzichten |
 | `manifest.webmanifest`, `icons/` | Naam en icoon op het beginscherm |
-| `.github/workflows/pages.yml` | Publiceert de app op GitHub Pages bij elke push |
+| `.github/workflows/pages.yml`, `.github/scripts/` | Publiceert de app op GitHub Pages bij elke merge, zet een voorbeeld van elke open pull request op `/pr/<nummer>/` (met de link als reactie op de PR), en opent een issue "Publiceren mislukt" als publiceren faalt |
 | `cloud.js`, `firebase-config.js`, `vendor/firebase/` | Aanmelden en gedeelde kelders (Firebase) |
 | `remind.js` | Herinneringen: plant meldingen voor flessen die op moeten |
 | `admin.js` | Gebruikstellingen en het beheerscherm (alleen voor de beheerder) |
