@@ -1,0 +1,16 @@
+name: Pull request
+
+# Only a signal: when a pull request opens, gets a new commit or closes, this run finishes and then
+# "Publish to GitHub Pages" (pages.yml) starts from the main branch and refreshes the previews at /pr/<number>/.
+# (GitHub blocks pull_request_target on public repositories, so the publish itself can't start from the pull request.)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Pull request ${{ github.event.pull_request.number }} ${{ github.event.action }}, previews follow in Publish to GitHub Pages"

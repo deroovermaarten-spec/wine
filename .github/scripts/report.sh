@@ -10,7 +10,7 @@ open=$(gh api "repos/$REPO/issues?state=open&per_page=100" \
 
 case "$EVENT" in
   push) what="de merge van commit \`${GITHUB_SHA::8}\`" ;;
-  pull_request_target) what="pull request #$PR" ;;
+  workflow_run) what="een wijziging aan pull request ${PR:+#$PR}" ;;
   *) what="een handmatige publicatie" ;;
 esac
 
@@ -24,7 +24,7 @@ Vaak is het een tijdelijke storing bij GitHub: kies daar **Re-run jobs** en de a
   else
     gh api "repos/$REPO/issues" -f title="$TITLE" -f body="$body" -f "assignees[]=$GITHUB_REPOSITORY_OWNER" --silent
   fi
-  if [ "$EVENT" = pull_request_target ] && [ -n "$PR" ]; then
+  if [ "$EVENT" = workflow_run ] && [ -n "$PR" ]; then
     gh api "repos/$REPO/issues/$PR/comments" -f body="⚠️ Het voorbeeld kon niet gepubliceerd worden: $RUN" --silent
   fi
 elif [ -n "$open" ]; then
