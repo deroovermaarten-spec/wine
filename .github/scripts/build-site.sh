@@ -14,8 +14,10 @@ rsync -a "${SKIP[@]}" ./ "$OUT/"
 
 # Every publish of a new commit gets its own cache name, so phones pick up the new files.
 # Only the commit counts: publishing the same app again (e.g. for a new preview) does not ask phones to update.
-sed -i "s/__BUILD__/$(git rev-parse --short=8 HEAD)/" "$OUT/sw.js"
-if grep -q '__BUILD__' "$OUT/sw.js"; then echo "version stamp failed"; exit 1; fi
+# Only the VERSION line: elsewhere in sw.js "__BUILD__" must stay, that is how it tells a local copy (DEV) apart.
+ver=$(git rev-parse --short=8 HEAD)
+sed -i "s/^const VERSION = \"mw-__BUILD__\";/const VERSION = \"mw-$ver\";/" "$OUT/sw.js"
+grep -q "^const VERSION = \"mw-$ver\";" "$OUT/sw.js" || { echo "version stamp failed"; exit 1; }
 
 while read -r num sha; do
   [ -n "${num:-}" ] || continue
