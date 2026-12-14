@@ -15,6 +15,7 @@
   const NEWS = [
     {date: "2026-12-14",
       items: [
+        "Op je telefoon zweeft de balk met Kelder, Verlanglijst, Geproefd en Inzichten nu als een afgeronde balk onderaan, en het tabblad waar je bent krijgt een zacht gekleurd vlak.",
         "Is er een nieuwe versie van de app, dan zie je weer bovenaan “Er is een nieuwe versie van de app” met de knop Vernieuwen, in plaats van dat de app ongemerkt wisselt. Zo verlies je nooit wat je aan het invullen was. De app opent ook sneller, want hij gebruikt wat al op je telefoon staat."
       ]},
     {date: "2026-12-10",

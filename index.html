@@ -593,6 +593,19 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
   #scanBtn.mini .lbl,.scanbar:has(#cmpCancel:not([hidden])) #scanBtn .lbl{display:none}
   .wrap{padding-bottom:150px}
 }
+/* phones: the tab bar floats as a rounded, see-through pill above the content; the open tab gets its own soft pill */
+@media (max-width:600px){
+  .tabs,.tabs.stuck{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    padding:5px;gap:2px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:999px;
+    background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:0 12px 30px -12px rgba(40,20,10,.5),0 2px 6px -2px rgba(40,20,10,.15)}
+  .tabs button{border-radius:999px;padding:6px 2px 5px;transition:background .2s,color .2s}
+  .tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent-soft) 85%,transparent)}
+  .tabs .n{top:2px}
+  #scanBtn{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  .scanbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  .undo{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+}
 /* wine card: the less used actions sit behind ⋯ */
 .card{position:relative}
 .cmore{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--muted);display:grid;place-items:center;font-size:1.3rem;line-height:1;letter-spacing:1px}
