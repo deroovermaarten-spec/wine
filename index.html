@@ -158,6 +158,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bedit:hover{color:var(--accent);background:var(--accent-soft)}
 .bdel{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .bdel .actions{justify-content:flex-start}
+/* Cadeau geven */
+.gpeople{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}
+.gcount{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.92rem}
+.drunklist .meta2 .gto{color:var(--ink);font-weight:600}
 .drunklist.again .it .drink{flex:1 1 200px}
 .drunklist .it .btn{margin:0 0 2px 52px}
 .drunklist .day{flex:none;width:42px;text-align:center;line-height:1.05;padding-top:2px}
@@ -824,6 +828,13 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
   </div>
 </div>
 
+<div class="sheet" id="gsheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h2 id="gTitle">Cadeau geven</h2>
+    <div id="gBody" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</div>
+
 <div class="sheet" id="share" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <h2 id="shareTitle">Wijn delen</h2>
@@ -1075,6 +1086,9 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     w.stock = Number.isFinite(+w.stock) ? Math.max(0,+w.stock) : (w.status==="kelder"?1:0);
     w.tastings = Array.isArray(w.tastings) ? w.tastings : [];
     w.openedAt = typeof w.openedAt==="string" ? w.openedAt : "";
+    // Bottles you gave away: who got them, when, how many and why. They leave the cellar, but are not "Gedronken".
+    w.gifts = Array.isArray(w.gifts) ? w.gifts.filter(g => g && typeof g==="object").map(g => ({id: String(g.id||""), date: String(g.date||"").slice(0,10),
+      to: String(g.to||""), n: Math.max(1, parseInt(g.n)||1), note: String(g.note||"")})) : [];
     // One entry per bottle you opened or took out. Stored as "date#random" so two phones can add one at the
     // same moment without overwriting each other; in memory w.drunk holds just the dates.
     const raw = Array.isArray(w.drunk) ? w.drunk.filter(d=>typeof d==="string") : [];
@@ -1223,6 +1237,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
       (tab==="kelder" && kelder.some(isReady) ? `<button class="chip" data-type="__ready" aria-pressed="${typeFilter==="__ready"}">Klaar om te drinken</button>` : "") +
       (tab==="kelder" ? `<button class="chip" data-type="__stock" aria-pressed="${typeFilter==="__stock"}">Op voorraad</button>` : "") +
       (tab==="kelder" && drinkMoments().length ? `<button class="chip" data-type="__drunk" aria-pressed="${typeFilter==="__drunk"}">Gedronken</button>` : "") +
+      (tab==="kelder" && (kelder.some(w=>w.gifts.length) || typeFilter==="__gift") ? `<button class="chip" data-type="__gift" aria-pressed="${typeFilter==="__gift"}">🎁 Cadeaus</button>` : "") +
       (window.mwPrefs?.has() ? `<button class="chip" data-type="__me" aria-pressed="${typeFilter==="__me"}">♥ Mijn smaak</button>` : "");
     const allTags = [...new Set(pool.flatMap(w=>w.tags))].sort((a,b)=>a.localeCompare(b,"nl"));
     if(tagFilter && !allTags.includes(tagFilter)) tagFilter="";
@@ -1245,9 +1260,9 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     const plain = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const q = $("q").value.trim().toLowerCase(), qWords = plain(q).split(/\s+/).filter(Boolean), sort = $("sort").value, country = cSel.value;
     let rows = pool.filter(w =>
-      (!q || (hay => qWords.every(x => hay.includes(x)))(plain([w.name,w.producer,w.region,w.country,w.grape,w.vintage,w.loc,w.shop,w.tip?.from,w.tip?.message,...w.tags].join(" ")))) &&
+      (!q || (hay => qWords.every(x => hay.includes(x)))(plain([w.name,w.producer,w.region,w.country,w.grape,w.vintage,w.loc,w.shop,w.tip?.from,w.tip?.message,...w.tags,...(w.gifts||[]).map(g=>g.to)].join(" ")))) &&
       (!tagFilter || w.tags.includes(tagFilter)) &&
-      (!typeFilter || (typeFilter==="__stock" ? w.stock>0 : typeFilter==="__drunk" ? true : typeFilter==="__ready" ? isReady(w) : typeFilter==="__me" ? tasteScore(w) > 0 : w.color===typeFilter)) &&
+      (!typeFilter || (typeFilter==="__stock" ? w.stock>0 : typeFilter==="__drunk" ? true : typeFilter==="__gift" ? w.gifts.length>0 : typeFilter==="__ready" ? isReady(w) : typeFilter==="__me" ? tasteScore(w) > 0 : w.color===typeFilter)) &&
       (!country || (country==="__none" ? !w.country : w.country===country)) &&
       (!grape || (grape==="__none" ? !String(w.grape||"").trim() : grapesOf(w).includes(grape))));
     const ds = w => { const d=drinkState(w); return d? d.k*10000 + (w.to||9999) : 99999; };
@@ -1263,7 +1278,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     lastHoldKey = holdKey;
     // Wines that are op (no bottle left, none open) go to the bottom of the cellar, under a little "Op" line.
     opFirst = null;
-    if(tab==="kelder" && typeFilter!=="__drunk"){
+    if(tab==="kelder" && typeFilter!=="__drunk" && typeFilter!=="__gift"){
       const op = rows.filter(isOp);
       if(op.length && op.length < rows.length){ rows = rows.filter(w => !isOp(w)).concat(op); opFirst = op[0]; opCount = op.length; }
     }
@@ -1275,9 +1290,10 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
         : `<div class="empty"><div class="big">Nog geen wensen</div><p>Proefde je ergens iets lekkers? Scan het etiket en kies "Op verlanglijst". Zo vind je het terug in de winkel.</p></div>`;
       return;
     }
-    $("sort").hidden = typeFilter==="__drunk"; document.querySelector(".viewsw").hidden = typeFilter==="__drunk";
+    const timeline = typeFilter==="__drunk" || typeFilter==="__gift";
+    $("sort").hidden = timeline; document.querySelector(".viewsw").hidden = timeline;
     if(!rows.length){ list.innerHTML = `<div class="empty"><p>Geen wijn gevonden met deze filters.</p></div>`; return; }
-    if(typeFilter==="__drunk"){ list.classList.remove("compact"); listKey = ""; listRows = []; list.innerHTML = drunkHTML(rows); updateCollapse(); return; }
+    if(timeline){ list.classList.remove("compact"); listKey = ""; listRows = []; list.innerHTML = typeFilter==="__gift" ? giftHTML(rows) : drunkHTML(rows); updateCollapse(); return; }
     const kn = $("tf_note")?.value, kd = $("tf_date")?.value, focused = document.activeElement?.id;
     list.classList.toggle("compact", viewMode==="compact");
     document.querySelectorAll(".viewsw button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===viewMode));
@@ -1380,6 +1396,112 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
   document.addEventListener("keydown", e => { if(e.key === "Escape" && bFor) closeBottle(); });
   document.addEventListener("input", e => { if(e.target.id === "b_date") e.target.setCustomValidity(""); });
 
+  // ---------- "Cadeau geven": a bottle from your cellar for someone else ----------
+  // Who got it, when, how many and why (a birthday, a thank-you…). The bottle leaves the cellar but does not
+  // count as drunk: it shows under the chip "Cadeaus", on the wine card and in the search ("Jan" finds it).
+  const giftsText = w => (w.gifts||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))
+    .map(g => `aan ${g.to}${g.n>1 ? ` (${g.n} fl.)` : ""}${g.date ? ` · ${shortDate(g.date)}` : ""}${g.note ? ` · ${g.note}` : ""}`).join("; ");
+  // The newest gift, when it was the last bottle that left the cellar (so "Op" can say who got it).
+  function lastGiftIfLatest(w){
+    const g = (w.gifts||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).pop();
+    return g && !w.drunk.some(d => d > g.date) ? g : null;
+  }
+  // Everyone you gave a bottle before, most recent first, for the suggestions under "Aan wie?".
+  const giftPeople = () => [...new Set(wines.flatMap(w => w.gifts).sort((a,b)=>b.date.localeCompare(a.date)).map(g => g.to.trim()).filter(Boolean))];
+  let gFor = null, gN = 1;
+  const gWine = () => gFor && wines.find(w => w.id === gFor.id);
+  const gEditing = w => gFor.gid ? w.gifts.find(g => g.id === gFor.gid) : null;
+  function openGift(id, gid){
+    gFor = {id, gid: gid || "", ask: false}; const w = gWine(); if(!w){ gFor = null; return; }
+    const g = gEditing(w); if(gid && !g){ gFor = null; return; }
+    gN = g ? g.n : 1; menuFor = null;
+    $("gsheet").hidden = false; renderGift(g ? {to: g.to, date: g.date, note: g.note} : {to: "", date: TODAY, note: ""});
+    setTimeout(() => { if(!g) $("g_to")?.focus(); }, 50);
+  }
+  function closeGift(){ $("gsheet").hidden = true; gFor = null; }
+  const gFields = () => ({to: $("g_to")?.value || "", date: $("g_date")?.value || TODAY, note: $("g_note")?.value || ""});
+  function renderGift(v){
+    const w = gWine(); if(!w) return closeGift();
+    const g = gEditing(w), max = w.stock + (g ? g.n : 0), people = giftPeople();
+    gN = Math.min(Math.max(1, gN), Math.max(1, max));
+    $("gTitle").textContent = g ? "Cadeau aanpassen" : "Cadeau geven";
+    $("gBody").innerHTML = `<p style="margin:0"><b>${esc(w.name)}</b>${w.vintage ? ` <span class="vint">${esc(w.vintage)}</span>` : ""}</p>
+      <label>Aan wie geef je hem?<input id="g_to" autocomplete="off" enterkeyhint="next" list="g_people" value="${esc(v.to)}" placeholder="bv. Jan en Els"></label>
+      ${people.length ? `<datalist id="g_people">${people.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+        <div class="gpeople" role="group" aria-label="Eerder gegeven aan">${people.slice(0, 6).map(n => `<button type="button" class="chip" data-gto="${esc(n)}" aria-pressed="${n === v.to.trim()}">${esc(n)}</button>`).join("")}</div>` : ""}
+      ${max > 1 ? `<div class="gcount"><span>Hoeveel flessen?</span><div class="stock" role="group" aria-label="Aantal flessen">
+          <button type="button" data-gn="-1" aria-label="Eén fles minder">−</button><span>${gN} fles${gN===1?"":"sen"}</span><button type="button" data-gn="1" aria-label="Eén fles meer">+</button></div></div>` : ""}
+      <label>Wanneer<input type="date" id="g_date" value="${esc(v.date)}" max="${TODAY}"></label>
+      <label>Gelegenheid of een woordje (mag leeg)<input id="g_note" autocomplete="off" value="${esc(v.note)}" placeholder="bv. verjaardag, bedankt voor het oppassen"></label>
+      <p class="hint" style="margin:0">${g ? "" : `${gN === 1 ? "De fles gaat" : "De flessen gaan"} uit je kelder (nog ${w.stock - gN} over), maar ${gN === 1 ? "telt" : "tellen"} niet mee bij Gedronken. Je vindt het cadeau terug bij de filter 🎁 Cadeaus.`}</p>
+      <div class="actions"><button class="btn ghost" type="button" id="gCancel">Annuleren</button><button class="btn" type="button" id="gSave">${g ? "Bewaren" : "🎁 Cadeau geven"}</button></div>
+      ${g ? `<div class="bdel">${gFor.ask
+        ? `<p class="hint" style="margin:0">${g.n === 1 ? "De fles gaat" : `De ${g.n} flessen gaan`} terug in je kelder en het cadeau verdwijnt uit de lijst.</p>
+           <div class="actions"><button class="btn sm" type="button" id="gDel">Ja, terug in de kelder (+${g.n})</button></div>`
+        : `<button class="btn ghost sm" type="button" id="gAskDel" style="align-self:flex-start">Toch niet gegeven?</button>`}</div>` : ""}`;
+  }
+  const gSnap = w => ({gifts: w.gifts.map(g => ({...g})), stock: w.stock});
+  function gRestore(w, s){ w.gifts = s.gifts; w.stock = s.stock; render(); return save(w.id, {gifts: s.gifts, stock: s.stock}); }
+  function giftSave(){
+    const w = gWine(); if(!w) return closeGift();
+    const v = gFields(), to = v.to.trim().replace(/\s+/g, " "), date = v.date || TODAY;
+    if(!to){ $("g_to").setCustomValidity("Vul in aan wie je hem geeft."); $("g_to").reportValidity(); return; }
+    if(date > TODAY){ $("g_date").setCustomValidity("Kies vandaag of een dag ervoor."); $("g_date").reportValidity(); return; }
+    const snap = gSnap(w), old = gEditing(w), fv = FV();
+    const g = {id: old ? old.id : Math.random().toString(36).slice(2,10), date, to, n: gN, note: v.note.trim().slice(0, 200)};
+    const was = w.stock; w.stock = Math.max(0, w.stock + (old ? old.n : 0) - g.n);
+    w.gifts = old ? w.gifts.map(x => x === old ? g : x) : [...w.gifts, g];
+    const p = {gifts: w.gifts}; if(w.stock !== was) p.stock = fv ? fv.increment(w.stock - was) : w.stock;
+    closeGift(); render(); save(w.id, p);
+    undo(old ? `Aangepast: cadeau aan ${to}` : `🎁 Cadeau aan ${to}: ${w.name}`, () => gRestore(w, snap));
+  }
+  function giftDelete(){
+    const w = gWine(); if(!w) return closeGift();
+    const g = gEditing(w); if(!g) return closeGift();
+    const snap = gSnap(w), fv = FV();
+    w.gifts = w.gifts.filter(x => x !== g); w.stock += g.n;
+    closeGift(); render(); save(w.id, {gifts: w.gifts, stock: fv ? fv.increment(g.n) : w.stock});
+    undo(`Terug in de kelder: ${w.name}`, () => gRestore(w, snap));
+  }
+  document.addEventListener("click", e => {
+    const ed = e.target.closest("[data-gedit]");
+    if(ed){ e.stopPropagation(); if(canEdit()) openGift(ed.dataset.gedit, ed.dataset.gid); return; }
+    if(!gFor) return;
+    if(e.target.id === "gsheet" || e.target.id === "gCancel") return closeGift();
+    const who = e.target.closest("[data-gto]");
+    if(who){ $("g_to").value = who.dataset.gto; $("g_to").setCustomValidity(""); document.querySelectorAll("[data-gto]").forEach(b => b.setAttribute("aria-pressed", b === who)); return; }
+    const step = e.target.closest("[data-gn]");
+    if(step){ const v = gFields(); gN += +step.dataset.gn; renderGift(v); return; }
+    if(e.target.id === "gSave") return giftSave();
+    if(e.target.id === "gAskDel"){ const v = gFields(); gFor.ask = true; renderGift(v); return; }
+    if(e.target.id === "gDel") return giftDelete();
+  }, true);
+  document.addEventListener("keydown", e => {
+    if(!gFor) return;
+    if(e.key === "Escape") closeGift();
+    else if(e.key === "Enter" && e.target.id === "g_note") giftSave();
+  });
+  document.addEventListener("input", e => { if(e.target.id === "g_to" || e.target.id === "g_date") e.target.setCustomValidity(""); });
+
+  // The chip "Cadeaus": every bottle you gave away, newest month first.
+  function giftHTML(rows){
+    const ok = new Set(rows.map(w => w.id));
+    const gs = wines.filter(w => ok.has(w.id)).flatMap(w => w.gifts.map(g => ({w, g}))).sort((a,b) => b.g.date.localeCompare(a.g.date));
+    if(!gs.length) return `<div class="empty"><p>Nog geen cadeaus met deze filters. Geef een fles weg via ⋯ › Cadeau geven op een wijn.</p></div>`;
+    const months = new Map(); gs.forEach(x => { const k = (x.g.date || TODAY).slice(0,7); if(!months.has(k)) months.set(k, []); months.get(k).push(x); });
+    const item = ({w, g}) => {
+      const dt = new Date((g.date || TODAY) + "T12:00:00");
+      return `<div class="it"><span class="day"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString("nl-BE",{weekday:"short"})}</small></span>
+        <button class="drink" type="button" data-goto="${w.id}"><span class="t"><b>${esc(w.name)}</b>${w.vintage?` <span class="vint">${esc(w.vintage)}</span>`:""}
+          <span class="meta2"><span class="gto">🎁 aan ${esc(g.to)}</span>${g.n > 1 ? `<span>${g.n} flessen</span>` : ""}${w.stock ? `<span class="badge b-ok">nog ${w.stock} fl.</span>` : `<span class="badge b-young">op</span>`}</span>
+          ${g.note ? `<span class="note">${esc(g.note)}</span>` : ""}</span></button>
+        ${canEdit() && col ? `<button class="bedit" type="button" data-gedit="${w.id}" data-gid="${esc(g.id)}" aria-label="Cadeau aanpassen: ${esc(w.name)}">${PENCIL}</button>` : ""}</div>`;
+    };
+    return [...months].map(([k, list]) => { const n = list.reduce((s, x) => s + x.g.n, 0);
+      return `<div class="drunkmonth"><h3>${new Date(k+"-15T12:00:00").toLocaleDateString("nl-BE",{month:"long",year:"numeric"})}</h3><span>${n===1 ? "1 fles" : n+" flessen"}</span></div>
+      <div class="drunklist again">${list.map(item).join("")}</div>`; }).join("");
+  }
+
   function drunkHTML(rows){
     const ok = new Set(rows.map(w=>w.id));
     const ms = drinkMoments().filter(m => ok.has(m.w.id)).sort((a,b)=>b.d.localeCompare(a.d));
@@ -1408,7 +1530,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
   const rowHTML = w => (w===opFirst ? opHead() : "") + (viewMode==="compact" && !openIds.has(w.id) ? compactHTML(w) : cardHTML(w));
   // Op: is the same wine already on the wish list?
   const opWished = w => wines.some(x => x.status==="wens" && sameWine(w, x));
-  const opNote = w => `<div class="opnote"><span>Op${w.drunk.length ? ` sinds ${esc(shortDate(w.drunk.slice().sort().pop()))}` : ""}</span>${opWished(w) ? `<span>· op je verlanglijst ✓</span>`
+  const opNote = w => `<div class="opnote"><span>${(g => g ? `Cadeau gegeven aan ${esc(g.to)}` : `Op${w.drunk.length ? ` sinds ${esc(shortDate(w.drunk.slice().sort().pop()))}` : ""}`)(lastGiftIfLatest(w))}</span>${opWished(w) ? `<span>· op je verlanglijst ✓</span>`
     : canEdit() ? `<button class="btn ghost sm" type="button" data-again="${w.id}">♡ Koop opnieuw</button>` : ""}</div>`;
   const moreHTML = () => listRows.length > listShown ? `<button class="btn ghost sm" type="button" id="listMore" style="align-self:center;margin:6px 0">Toon meer (${listRows.length - listShown})</button>` : "";
   function showMore(){
@@ -1474,10 +1596,12 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     const facts = [["Druif",w.grape],["Streek",[w.region,w.country].filter(Boolean).join(", ")],
       ["Prijsklasse",[w.tier?TIERS[w.tier]:"",w.price].filter(Boolean).join(" · ")],["Zelf betaald",w.paid],
       ["Aroma's & smaak",w.taste],["Past bij",w.food],["Schenken op",w.temp],["Decanteren",w.decant],["Glas",w.glass],["Drinkvenster",windowText(w)],
-      ["Plaats in kelder", isK ? w.loc : ""],["Gekocht",[w.shop, w.bought?fmtDate(w.bought):"", w.boughtQty?w.boughtQty+" fl.":""].filter(Boolean).join(" · ")]].filter(f=>f[1]);
+      ["Plaats in kelder", isK ? w.loc : ""],["Gekocht",[w.shop, w.bought?fmtDate(w.bought):"", w.boughtQty?w.boughtQty+" fl.":""].filter(Boolean).join(" · ")],
+      ["Cadeau gegeven", giftsText(w)]].filter(f=>f[1]);
     const ts = [...w.tastings, ...proefsOf(w).map(p => ({date:p.restDate, score:p.score, note:p.note, rest:p}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     const menu = menuFor===w.id ? `<div class="cmenu" role="group" aria-label="Meer voor ${esc(w.name)}">
         ${isK && w.stock>0 && !w.openedAt && canEdit() ? `<button class="btn ghost sm" data-act="opentoggle" data-id="${w.id}" type="button">Fles openen</button>` : ""}
+        ${isK && w.stock>0 && canEdit() ? `<button class="btn ghost sm" data-act="gift" data-id="${w.id}" type="button">🎁 Cadeau geven</button>` : ""}
         <button class="btn ghost sm" data-act="edit" data-id="${w.id}" type="button">Bewerken</button>
         <button class="btn ghost sm" data-act="share" data-id="${w.id}" type="button">Delen of tippen</button>
         <button class="btn ghost sm" data-act="cmp" data-id="${w.id}" type="button">${compareIds.includes(w.id)?"Niet vergelijken":"Vergelijk"}</button>
@@ -2670,7 +2794,7 @@ Sleutels (streek|land): ${JSON.stringify(keys.slice(0,60))}`;
   function exportRows(){
     return [...wines, ...proefs].map(w=>({ "Lijst": w.status==="wens"?"Verlanglijst":w.status==="proef"?"Geproefd op restaurant":"Kelder", "Naam": w.name||"", "Producent": w.producer||"", "Jaargang": w.vintage||"",
       "Type": COLORS[w.color]||"", "Druif": w.grape||"", "Streek": w.region||"", "Land": w.country||"", "Score": w.score||"",
-      "Flessen in huis": w.status==="kelder"?w.stock:"", "Geopend sinds": w.openedAt||"", "Plaats": w.loc||"",
+      "Flessen in huis": w.status==="kelder"?w.stock:"", "Geopend sinds": w.openedAt||"", "Plaats": w.loc||"", "Cadeau gegeven": (w.gifts||[]).map(g=>[g.date, "aan " + g.to, g.n>1 && g.n+" fl.", g.note].filter(Boolean).join(" · ")).join(" | "),
       "Drinken vanaf": w.from||"", "Drinken tot": w.to||"", "Prijsklasse": w.tier?TIERS[w.tier]:"", "Geschatte prijs": w.price||"",
       "Zelf betaald": w.paid||"", "Gekocht bij": w.shop||"", "Aankoopdatum": w.bought||"", "Aantal gekocht": w.boughtQty||"",
       "Tags": w.tags.join(", "), "Aroma's & smaak": w.taste||"", "Past bij": w.food||"", "Schenktemperatuur": w.temp||"", "Decanteren": w.decant||"", "Glas": w.glass||"",
@@ -3160,7 +3284,7 @@ ${data}`;
     return c.owner === me.uid || !!c.membersEdit;
   }
   window.mwCanEdit = canEdit;
-  const READONLY_ACTS = new Set(["minus","plus","opentoggle","t-new","t-save","tstar","tg","tg-add","bought","edit","del","tip-reply","tip-send"]);
+  const READONLY_ACTS = new Set(["gift","minus","plus","opentoggle","t-new","t-save","tstar","tg","tg-add","bought","edit","del","tip-reply","tip-send"]);
 
   async function save(id, patch, msg){
     if(!Object.keys(patch).length) return;
@@ -3189,6 +3313,8 @@ ${data}`;
       updateCollapse();
     } else if(act==="toevent"){
       if(w && window.mwEvents) window.mwEvents.pickFor(w);
+    } else if(act==="gift"){
+      if(w) openGift(id);
     } else if(act==="rate"){
       const s = e.target.closest("[data-s]"); if(!s||!w) return;
       const n=+s.dataset.s;
