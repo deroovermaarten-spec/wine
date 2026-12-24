@@ -235,6 +235,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,transparent);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 .tipb svg{width:12px;height:12px;flex:none}
 .crow .cs .tipb{font-size:.68rem;padding:1px 7px 1px 5px}
+.gotw{grid-column:1/-1}
 .crow .cst{font-size:.8rem;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
 .crow .cst s{text-decoration:none;color:var(--line)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:64px}
@@ -893,11 +894,14 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
           <label>Drinken tot (jaar)<input id="f_to" inputmode="numeric" placeholder="bv. 2032"></label>
           <label>Prijsklasse<select id="f_tier"><option value="0">Onbekend</option><option value="1">€ · Budget (tot €10)</option><option value="2">€€ · Middenklasse (€10–25)</option><option value="3">€€€ · Premium (€25–60)</option><option value="4">€€€€ · Topwijn (boven €60)</option></select></label>
           <label>Geschatte prijs<input id="f_price" placeholder="bv. €18–22"></label>
-          <label>Zelf betaald (per fles)<input id="f_paid" placeholder="bv. €19,50"></label>
+          <label id="l_paid">Zelf betaald (per fles)<input id="f_paid" placeholder="bv. €19,50"></label>
           <label id="l_loc">Plaats in kelder<input id="f_loc" placeholder="bv. rek 2, vak 4"></label>
+          <label class="rwish gotw" id="l_got"><span>🎁 Cadeau gekregen</span><input type="checkbox" id="f_got"><i aria-hidden="true"></i></label>
+          <label id="l_giver" hidden>Gekregen van<input id="f_giver" list="f_giverlist" placeholder="bv. tante Ria" autocomplete="off"></label>
+          <datalist id="f_giverlist"></datalist>
           <label id="l_shop">Gekocht bij<input id="f_shop" placeholder="bv. Wijnhandel Les Vignes"></label>
-          <label id="l_bought">Aankoopdatum<input id="f_bought" type="date"></label>
-          <label id="l_qty">Aantal gekocht<input id="f_qty" type="number" min="0" inputmode="numeric"></label>
+          <label id="l_bought"><span id="t_bought">Aankoopdatum</span><input id="f_bought" type="date"></label>
+          <label id="l_qty"><span id="t_qty">Aantal gekocht</span><input id="f_qty" type="number" min="0" inputmode="numeric"></label>
         </div>
         <label>Jouw score<div class="stars" id="f_stars"></div></label>
         <label><span id="f_notel">Eigen notitie</span><textarea id="f_note" rows="2" placeholder="Waar gedronken, met wie, wat viel op…"></textarea></label>
@@ -1098,6 +1102,8 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     w.tags = Array.isArray(w.tags) ? w.tags.map(String).filter(Boolean) : [];
     w.shareId = typeof w.shareId==="string" ? w.shareId : "";
     w.boughtQty = Math.max(0, parseInt(w.boughtQty)||0);
+    // A bottle you got as a present, and from whom (instead of where you bought it).
+    w.gotGift = w.gotGift === true; w.gotFrom = w.gotGift ? String(w.gotFrom||"") : "";
     let from = yr(w.from), to = yr(w.to);
     if(!from && !to && w.window){
       const ys = (String(w.window).match(/\d{4}/g)||[]).map(Number);
@@ -1260,7 +1266,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     const plain = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const q = $("q").value.trim().toLowerCase(), qWords = plain(q).split(/\s+/).filter(Boolean), sort = $("sort").value, country = cSel.value;
     let rows = pool.filter(w =>
-      (!q || (hay => qWords.every(x => hay.includes(x)))(plain([w.name,w.producer,w.region,w.country,w.grape,w.vintage,w.loc,w.shop,w.tip?.from,w.tip?.message,...w.tags,...(w.gifts||[]).map(g=>g.to)].join(" ")))) &&
+      (!q || (hay => qWords.every(x => hay.includes(x)))(plain([w.name,w.producer,w.region,w.country,w.grape,w.vintage,w.loc,w.shop,w.tip?.from,w.tip?.message,w.gotFrom,...w.tags,...(w.gifts||[]).map(g=>g.to)].join(" ")))) &&
       (!tagFilter || w.tags.includes(tagFilter)) &&
       (!typeFilter || (typeFilter==="__stock" ? w.stock>0 : typeFilter==="__drunk" ? true : typeFilter==="__gift" ? w.gifts.length>0 : typeFilter==="__ready" ? isReady(w) : typeFilter==="__me" ? tasteScore(w) > 0 : w.color===typeFilter)) &&
       (!country || (country==="__none" ? !w.country : w.country===country)) &&
@@ -1564,7 +1570,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
         ${thumb(w)}
         <div style="min-width:0">
           <div class="cn">${openIco(w)}${w.vintage?`<span class="vint">${esc(w.vintage)}</span>`:""}${esc(w.name)}</div>
-          <div class="cs">${tipBadge(w)}<span class="dot ${esc(w.color)}"></span><span>${esc(sub || COLORS[w.color] || "Wijn")}</span></div>
+          <div class="cs">${tipBadge(w)}${gotBadge(w)}<span class="dot ${esc(w.color)}"></span><span>${esc(sub || COLORS[w.color] || "Wijn")}</span></div>
         </div>
         <div class="cr">
           ${isK || noteIco(w) ? `<span class="crt">${noteIco(w)}${isK ? `<span class="cq${w.stock?"":" zero"}">${w.stock} fl.</span>` : ""}</span>` : ""}
@@ -1577,6 +1583,8 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
   // A wine someone tipped you: a little gift badge "Tip van Anna", so it stands out from the wines you added yourself.
   const tipTag = w => w.tip ? "tip van " + (w.tip.from || "iemand") : "";
   const tipBadge = w => w.tip ? `<span class="tipb" title="${esc(w.tip.message ? "“" + w.tip.message + "”" : "Getipt door " + (w.tip.from || "iemand"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zm0 0s1.5-4.5 4-3.8C18 4.8 17 8 12 8z"/></svg>Tip van ${esc(w.tip.from || "iemand")}</span>` : "";
+  // A bottle you got as a present: the same gold badge, "Cadeau van Jan".
+  const gotBadge = w => w.gotGift ? `<span class="tipb" title="${esc("Cadeau gekregen" + (w.gotFrom ? " van " + w.gotFrom : ""))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zm0 0s1.5-4.5 4-3.8C18 4.8 17 8 12 8z"/></svg>${w.gotFrom ? "Cadeau van " + esc(w.gotFrom) : "Cadeau"}</span>` : "";
   // A tip you got: the message of whoever sent it, the reactions you sent back, and a button to react (tips.js sends it).
   function tipHTML(w){
     const tp = w.tip; if(!tp) return "";
@@ -1596,7 +1604,8 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     const facts = [["Druif",w.grape],["Streek",[w.region,w.country].filter(Boolean).join(", ")],
       ["Prijsklasse",[w.tier?TIERS[w.tier]:"",w.price].filter(Boolean).join(" · ")],["Zelf betaald",w.paid],
       ["Aroma's & smaak",w.taste],["Past bij",w.food],["Schenken op",w.temp],["Decanteren",w.decant],["Glas",w.glass],["Drinkvenster",windowText(w)],
-      ["Plaats in kelder", isK ? w.loc : ""],["Gekocht",[w.shop, w.bought?fmtDate(w.bought):"", w.boughtQty?w.boughtQty+" fl.":""].filter(Boolean).join(" · ")],
+      ["Plaats in kelder", isK ? w.loc : ""],w.gotGift ? ["Cadeau gekregen", [w.gotFrom && "van " + w.gotFrom, w.bought && fmtDate(w.bought), w.boughtQty && w.boughtQty + " fl."].filter(Boolean).join(" · ") || "Ja"]
+        : ["Gekocht",[w.shop, w.bought?fmtDate(w.bought):"", w.boughtQty?w.boughtQty+" fl.":""].filter(Boolean).join(" · ")],
       ["Cadeau gegeven", giftsText(w)]].filter(f=>f[1]);
     const ts = [...w.tastings, ...proefsOf(w).map(p => ({date:p.restDate, score:p.score, note:p.note, rest:p}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     const menu = menuFor===w.id ? `<div class="cmenu" role="group" aria-label="Meer voor ${esc(w.name)}">
@@ -1622,7 +1631,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
           ${w.producer?`<div class="prod">${esc(w.producer)}</div>`:""}
           <h3 class="name">${openIco(w)}${esc(w.name)}</h3>
           <div class="sub">
-            ${tipBadge(w)}
+            ${tipBadge(w)}${gotBadge(w)}
             ${w.vintage?`<span class="vint">${esc(w.vintage)}</span>`:""}
             <span class="pill"><span class="dot ${esc(w.color)}"></span>${COLORS[w.color]||"Wijn"}</span>
             ${w.region?`<span>${esc(w.region)}</span>`:""}
@@ -2796,7 +2805,7 @@ Sleutels (streek|land): ${JSON.stringify(keys.slice(0,60))}`;
       "Type": COLORS[w.color]||"", "Druif": w.grape||"", "Streek": w.region||"", "Land": w.country||"", "Score": w.score||"",
       "Flessen in huis": w.status==="kelder"?w.stock:"", "Geopend sinds": w.openedAt||"", "Plaats": w.loc||"", "Cadeau gegeven": (w.gifts||[]).map(g=>[g.date, "aan " + g.to, g.n>1 && g.n+" fl.", g.note].filter(Boolean).join(" · ")).join(" | "),
       "Drinken vanaf": w.from||"", "Drinken tot": w.to||"", "Prijsklasse": w.tier?TIERS[w.tier]:"", "Geschatte prijs": w.price||"",
-      "Zelf betaald": w.paid||"", "Gekocht bij": w.shop||"", "Aankoopdatum": w.bought||"", "Aantal gekocht": w.boughtQty||"",
+      "Zelf betaald": w.paid||"", "Gekocht bij": w.shop||"", "Aankoopdatum": w.bought||"", "Aantal gekocht": w.boughtQty||"", "Cadeau gekregen van": w.gotGift ? (w.gotFrom || "ja") : "",
       "Tags": w.tags.join(", "), "Aroma's & smaak": w.taste||"", "Past bij": w.food||"", "Schenktemperatuur": w.temp||"", "Decanteren": w.decant||"", "Glas": w.glass||"",
       "Beschrijving": w.desc||"", "Eigen notitie": w.note||"", "Restaurant": w.status==="proef" ? [w.restaurant, w.restDate, w.dish, priceText(w), w.company && "met " + w.company].filter(Boolean).join(" · ") : "", "Proefmomenten": w.tastings.map(t=>[`${t.date} ${t.score||"-"}/5`, t.note, t.color, (t.aromas||[]).join(", "), Object.entries(t.struct||{}).map(([k,v])=>k+" "+v).join(", ")].filter(Boolean).join(" · ")).join(" | "),
       "Toegevoegd": w.createdAt ? localDay(new Date(w.createdAt)) : "" }));
@@ -3099,7 +3108,7 @@ Wijnen (JSON): ${JSON.stringify(cellar)}`;
       id: w.id, lijst: w.status==="wens" ? "verlanglijst" : "kelder", naam: w.name, producent: w.producer, jaargang: w.vintage, type: COLORS[w.color],
       druif: w.grape, streek: w.region, land: w.country, score: w.score||null, flessen: w.status==="kelder" ? w.stock : null,
       geopendSinds: w.openedAt||null, plaats: w.loc, drinkvenster: windowText(w), prijsklasse: w.tier?TIERS[w.tier]:null,
-      geschattePrijs: w.price, betaald: w.paid, gekochtBij: w.shop, aankoopdatum: w.bought, aantalGekocht: w.boughtQty||null,
+      geschattePrijs: w.price, betaald: w.paid, gekochtBij: w.shop, aankoopdatum: w.bought, aantalGekocht: w.boughtQty||null, cadeauGekregenVan: w.gotGift ? (w.gotFrom || "onbekend") : null,
       tags: w.tags.length ? w.tags : null, smaak: w.taste, pastBij: w.food, schenktemp: w.temp, decanteren: w.decant, glas: w.glass, notitie: w.note,
       beschrijving: cut(w.desc, 280), wijnhuis: w.house && !w.house.unknown ? cut([w.house.about, w.house.location].filter(Boolean).join(" "), 220) : null,
       proefmomenten: w.tastings.length ? w.tastings.map(t=>({datum:t.date, score:t.score||null, notitie:t.note||null, kleur:t.color||null, aromas:t.aromas||null, structuur:t.struct||null})) : null,
@@ -3511,11 +3520,18 @@ ${data}`;
   $("f_tagsugg").addEventListener("click", e => { const b=e.target.closest("[data-sugg]"); if(!b) return;
     const cur = $("f_tags").value.trim().replace(/,\s*$/,""); $("f_tags").value = (cur?cur+", ":"") + b.dataset.sugg; paintTagSugg(); });
   $("f_tags").addEventListener("input", paintTagSugg);
-  function setTarget(t){ target=t; $("f_target").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.t===t)); ["l_stock","l_loc","l_shop","l_bought","l_qty"].forEach(id=>$(id).hidden = t!=="kelder");
+  function setTarget(t){ target=t; $("f_target").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.t===t)); ["l_stock","l_loc","l_got","l_bought","l_qty"].forEach(id=>$(id).hidden = t!=="kelder"); paintGot();
     const pr = t==="proef"; $("f_rest").hidden = !pr; $("form").classList.toggle("proef", pr);
     $("f_notel").textContent = pr ? "Indruk in één zin" : "Eigen notitie"; $("save").textContent = pr ? "Bewaar notitie" : "Bewaar wijn";
     $("f_note").placeholder = pr ? "bv. Honing, kweepeer, strak en zilt" : "Waar gedronken, met wie, wat viel op…";
     if(pr && !$("f_rdate").value) $("f_rdate").value = TODAY; }
+  // "Cadeau gekregen": then it's from whom instead of where you bought it, and you didn't pay for it.
+  function paintGot(){
+    const on = target==="kelder" && $("f_got").checked;
+    $("l_giver").hidden = !on; $("l_shop").hidden = target!=="kelder" || on; $("l_paid").hidden = on;
+    $("t_bought").textContent = on ? "Gekregen op" : "Aankoopdatum"; $("t_qty").textContent = on ? "Aantal gekregen" : "Aantal gekocht";
+  }
+  $("f_got").addEventListener("change", () => { paintGot(); if($("f_got").checked) $("f_giver").focus(); });
   let pricePer = "glas";
   function setPer(v){ pricePer = v==="fles" ? "fles" : "glas"; $("f_per").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.per===pricePer)); }
   $("f_per").addEventListener("click", e => { const b=e.target.closest("[data-per]"); if(b) setPer(b.dataset.per); });
@@ -3539,6 +3555,8 @@ ${data}`;
     v("f_temp",w.temp); v("f_decant",w.decant); v("f_glass",w.glass); v("f_from",w.from||""); v("f_to",w.to||""); $("f_tier").value=String(w.tier||0); v("f_price",w.price); v("f_paid",w.paid); v("f_note",w.note);
     v("f_stock", w.stock ?? 1);
     v("f_tags", (w.tags||[]).join(", ")); paintTagSugg();
+    $("f_got").checked = !!w.gotGift; v("f_giver", w.gotFrom);
+    $("f_giverlist").innerHTML = [...new Set([...wines.map(x => String(x.gotFrom||"").trim()), ...giftPeople()].filter(Boolean))].slice(0,40).map(n=>`<option value="${esc(n)}">`).join("");
     v("f_loc", w.loc); v("f_shop", w.shop); v("f_bought", w.bought || (editingId ? "" : TODAY)); v("f_qty", w.boughtQty || (editingId ? "" : (w.stock ?? 1)));
     v("f_rname", w.restaurant); $("f_rdate").value = w.restDate || TODAY; v("f_dish", w.dish); v("f_mprice", w.menuPrice); v("f_with", w.company); setPer(w.pricePer);
     $("f_wish").checked = false; $("l_wish").hidden = !!(w.wishId && wines.some(x=>x.id===w.wishId));
@@ -3599,9 +3617,10 @@ Zet "recognized" op false als er geen wijnetiket op de foto staat.`;
       grape:g("f_grape"), color:$("f_color").value, desc:g("f_desc"), taste:g("f_taste"), food:g("f_food"), temp:g("f_temp"), decant:g("f_decant"), glass:g("f_glass"),
       from:yr(g("f_from")), to:yr(g("f_to")), window:"", tier:+$("f_tier").value, price:g("f_price"), paid:g("f_paid"), note:g("f_note"),
       tags:[...new Set(g("f_tags").split(",").map(x=>x.trim().replace(/^#/,"").slice(0,40)).filter(Boolean))].slice(0,12),
-      loc:g("f_loc"), shop:g("f_shop"), bought:g("f_bought"), boughtQty:Math.max(0,parseInt(g("f_qty"))||0),
+      loc:g("f_loc"), shop:g("f_shop"), gotGift: target==="kelder" && $("f_got").checked, gotFrom:g("f_giver"), bought:g("f_bought"), boughtQty:Math.max(0,parseInt(g("f_qty"))||0),
       score:formScore, status:target, stock: target==="kelder" ? Math.max(0,parseInt(g("f_stock"))||0) : 0, photo:draft?.photo||"" };
     if(w.status!=="kelder"){ w.loc=""; w.shop=""; w.bought=""; w.boughtQty=0; }
+    if(w.gotGift){ w.shop=""; w.paid=""; } else w.gotFrom="";
     if(w.status==="proef") Object.assign(w, {restaurant:g("f_rname"), restDate:g("f_rdate") || TODAY, dish:g("f_dish"), menuPrice:g("f_mprice"), pricePer, company:g("f_with")});
     return w;
   }
