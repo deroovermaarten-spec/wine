@@ -13,6 +13,10 @@
  */
 (() => {
   const NEWS = [
+    {date: "2026-12-24",
+      items: [
+        "Een fles cadeau gekregen? Zet bij het scannen of bewerken “🎁 Cadeau gekregen” aan en vul in van wie. In plaats van waar je hem kocht, zie je dan op de wijn “Cadeau van Jan”, en zoeken op een naam toont wat je van die persoon kreeg."
+      ]},
     {date: "2026-12-21",
       items: [
         "Een fles cadeau geven: tik op ⋯ bij een wijn in je kelder en kies “Cadeau geven”. Vul in aan wie, wanneer en eventueel de gelegenheid. De fles gaat uit je kelder maar telt niet mee als gedronken. Al je cadeaus vind je terug bij de filter 🎁 Cadeaus, en zoeken op een naam toont wat je die persoon gaf."
