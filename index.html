@@ -1266,6 +1266,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
       (tab==="kelder" ? `<button class="chip" data-type="__stock" aria-pressed="${typeFilter==="__stock"}">Op voorraad</button>` : "") +
       (tab==="kelder" && drinkMoments().length ? `<button class="chip" data-type="__drunk" aria-pressed="${typeFilter==="__drunk"}">Gedronken</button>` : "") +
       (tab==="kelder" && (kelder.some(w=>w.gifts.length) || typeFilter==="__gift") ? `<button class="chip" data-type="__gift" aria-pressed="${typeFilter==="__gift"}">🎁 Cadeaus</button>` : "") +
+      (tab==="kelder" && (kelder.some(w=>w.gotGift) || typeFilter==="__got") ? `<button class="chip" data-type="__got" aria-pressed="${typeFilter==="__got"}">🎀 Gekregen</button>` : "") +
       (window.mwPrefs?.has() ? `<button class="chip" data-type="__me" aria-pressed="${typeFilter==="__me"}">♥ Mijn smaak</button>` : "");
     const allTags = [...new Set(pool.flatMap(w=>w.tags))].sort((a,b)=>a.localeCompare(b,"nl"));
     if(tagFilter && !allTags.includes(tagFilter)) tagFilter="";
@@ -1290,7 +1291,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     let rows = pool.filter(w =>
       (!q || (hay => qWords.every(x => hay.includes(x)))(plain([w.name,w.producer,w.region,w.country,w.grape,w.vintage,w.loc,w.shop,w.tip?.from,w.tip?.message,w.gotFrom,...w.tags,...(w.gifts||[]).map(g=>g.to)].join(" ")))) &&
       (!tagFilter || w.tags.includes(tagFilter)) &&
-      (!typeFilter || (typeFilter==="__stock" ? w.stock>0 : typeFilter==="__drunk" ? true : typeFilter==="__gift" ? w.gifts.length>0 : typeFilter==="__ready" ? isReady(w) : typeFilter==="__me" ? tasteScore(w) > 0 : w.color===typeFilter)) &&
+      (!typeFilter || (typeFilter==="__stock" ? w.stock>0 : typeFilter==="__drunk" ? true : typeFilter==="__gift" ? w.gifts.length>0 : typeFilter==="__got" ? w.gotGift : typeFilter==="__ready" ? isReady(w) : typeFilter==="__me" ? tasteScore(w) > 0 : w.color===typeFilter)) &&
       (!country || (country==="__none" ? !w.country : w.country===country)) &&
       (!grape || (grape==="__none" ? !String(w.grape||"").trim() : grapesOf(w).includes(grape))));
     const ds = w => { const d=drinkState(w); return d? d.k*10000 + (w.to||9999) : 99999; };
@@ -1306,7 +1307,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     lastHoldKey = holdKey;
     // Wines that are op (no bottle left, none open) go to the bottom of the cellar, under a little "Op" line.
     opFirst = null;
-    if(tab==="kelder" && typeFilter!=="__drunk" && typeFilter!=="__gift"){
+    if(tab==="kelder" && typeFilter!=="__drunk" && typeFilter!=="__gift" && typeFilter!=="__got"){
       const op = rows.filter(isOp);
       if(op.length && op.length < rows.length){ rows = rows.filter(w => !isOp(w)).concat(op); opFirst = op[0]; opCount = op.length; }
     }
@@ -1318,10 +1319,10 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
         : `<div class="empty"><div class="big">Nog geen wensen</div><p>Proefde je ergens iets lekkers? Scan het etiket en kies "Op verlanglijst". Zo vind je het terug in de winkel.</p></div>`;
       return;
     }
-    const timeline = typeFilter==="__drunk" || typeFilter==="__gift";
+    const timeline = typeFilter==="__drunk" || typeFilter==="__gift" || typeFilter==="__got";
     $("sort").hidden = timeline; document.querySelector(".viewsw").hidden = timeline;
     if(!rows.length){ list.innerHTML = `<div class="empty"><p>Geen wijn gevonden met deze filters.</p></div>`; return; }
-    if(timeline){ list.classList.remove("compact"); listKey = ""; listRows = []; list.innerHTML = typeFilter==="__gift" ? giftHTML(rows) : drunkHTML(rows); updateCollapse(); return; }
+    if(timeline){ list.classList.remove("compact"); listKey = ""; listRows = []; list.innerHTML = typeFilter==="__gift" ? giftHTML(rows) : typeFilter==="__got" ? gotHTML(rows) : drunkHTML(rows); updateCollapse(); return; }
     const kn = $("tf_note")?.value, kd = $("tf_date")?.value, focused = document.activeElement?.id;
     list.classList.toggle("compact", viewMode==="compact");
     document.querySelectorAll(".viewsw button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===viewMode));
@@ -1528,6 +1529,27 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     return [...months].map(([k, list]) => { const n = list.reduce((s, x) => s + x.g.n, 0);
       return `<div class="drunkmonth"><h3>${new Date(k+"-15T12:00:00").toLocaleDateString("nl-BE",{month:"long",year:"numeric"})}</h3><span>${n===1 ? "1 fles" : n+" flessen"}</span></div>
       <div class="drunklist again">${list.map(item).join("")}</div>`; }).join("");
+  }
+
+  // The chip "Gekregen": every bottle you got as a present, grouped per giver (who gave you the most first).
+  // "Ria" and "ria " are the same person; bottles without a name come last, under "Van wie?".
+  function gotHTML(rows){
+    const ws = rows.filter(w => w.gotGift);
+    if(!ws.length) return `<div class="empty"><p>Nog geen gekregen flessen met deze filters. Zet “🎁 Cadeau gekregen” aan bij het scannen of bewerken van een wijn.</p></div>`;
+    const key = nrm;
+    const by = new Map();
+    ws.forEach(w => { const k = key(w.gotFrom); if(!by.has(k)) by.set(k, {name: String(w.gotFrom||"").trim(), list: []}); by.get(k).list.push(w); });
+    const n = w => w.boughtQty || Math.max(w.stock, 1);
+    const groups = [...by].map(([k, g]) => ({k, ...g, total: g.list.reduce((s, w) => s + n(w), 0)}))
+      .sort((a,b) => (!a.k) - (!b.k) || b.total - a.total || a.name.localeCompare(b.name, "nl"));
+    const item = w => {
+      const dt = w.bought ? new Date(w.bought + "T12:00:00") : null;
+      return `<div class="it"><span class="day">${dt ? `<b>${dt.getDate()}</b><small>${dt.toLocaleDateString("nl-BE",{month:"short"})}${dt.getFullYear() !== new Date().getFullYear() ? " " + String(dt.getFullYear()).slice(2) : ""}</small>` : `<b aria-hidden="true">🎀</b>`}</span>
+        <button class="drink" type="button" data-goto="${w.id}"><span class="t"><b>${esc(w.name)}</b>${w.vintage?` <span class="vint">${esc(w.vintage)}</span>`:""}
+          <span class="meta2"><span class="dot ${esc(w.color)}"></span>${esc([w.producer, w.country].filter(Boolean).join(" · ") || COLORS[w.color] || "Wijn")}${w.boughtQty > 1 ? `<span>${w.boughtQty} gekregen</span>` : ""}${w.stock ? `<span class="badge b-ok">nog ${w.stock} fl.</span>` : w.openedAt ? `<span class="badge b-ok">staat open</span>` : `<span class="badge b-young">op</span>`}</span></span></button></div>`;
+    };
+    return groups.map(g => `<div class="drunkmonth"><h3 style="text-transform:none">${g.k ? "Van " + esc(g.name) : "Van wie?"}</h3><span>${g.total===1 ? "1 fles" : g.total+" flessen"}</span></div>
+      <div class="drunklist again">${g.list.sort((a,b) => String(b.bought||"").localeCompare(String(a.bought||""))).map(item).join("")}</div>`).join("");
   }
 
   function drunkHTML(rows){
@@ -2214,12 +2236,14 @@ Antwoord met ALLEEN één JSON-object in deze vorm: ${HOUSE_FIELDS}`;
   }
   // Leaving Inzichten for a wine or a filtered list: show "Terug naar Inzichten", and let the phone's back button do the same
   // From Gedronken to a wine works the same way: "Terug naar Gedronken" brings you back to the same spot.
-  let drunkY = 0;
+  // From Gekregen too: "Terug naar Gekregen".
+  let drunkY = 0, backFilter = "__drunk";
   function markBack(){
-    const fromDrunk = tab === "kelder" && typeFilter === "__drunk";
+    const fromDrunk = tab === "kelder" && (typeFilter === "__drunk" || typeFilter === "__got");
+    if(fromDrunk) backFilter = typeFilter;
     if(tab !== "stats" && !fromDrunk) return;
     if(fromDrunk){ drunkY = scrollY; backTo = "drunk"; } else { tabScroll.stats = scrollY; backTo = "stats"; }
-    $("backPillT").textContent = fromDrunk ? "Terug naar Gedronken" : "Terug naar Inzichten";
+    $("backPillT").textContent = fromDrunk ? (backFilter === "__got" ? "Terug naar Gekregen" : "Terug naar Gedronken") : "Terug naar Inzichten";
     try{ history.pushState({mwBack: backTo}, ""); }catch{}
     const b = $("backPill"); b.hidden = false; requestAnimationFrame(() => b.classList.add("show"));
   }
@@ -2227,7 +2251,7 @@ Antwoord met ALLEEN één JSON-object in deze vorm: ${HOUSE_FIELDS}`;
   function goBack(){
     if(!backTo) return;
     const t = backTo; hideBack();
-    if(t === "drunk"){ openIds.clear(); tastingFor = null; tab = "kelder"; typeFilter = "__drunk"; render(); requestAnimationFrame(() => window.scrollTo({top: drunkY})); return; }
+    if(t === "drunk"){ openIds.clear(); tastingFor = null; tab = "kelder"; typeFilter = backFilter; render(); requestAnimationFrame(() => window.scrollTo({top: drunkY})); return; }
     tab = t; typeFilter = ""; tagFilter = ""; $("q").value = ""; searchOpen = false; openIds.clear(); tastingFor = null;
     render(); restoreScroll(t);
   }

@@ -16,7 +16,7 @@
     {e: "💬", t: "Reageer op een tip", d: "Iemand tipte je een fles? Zeg iets terug, recht vanaf de wijn. Wie je tipte, krijgt het meteen te zien.", since: "2026-11-19"},
     {e: "🍷", t: "Geproefd op restaurant", d: "Lekker glas buitenshuis? Etiket, restaurant, score en één zin, ook zonder bereik. Per bezoek of per restaurant terug te vinden, en met één tik op je verlanglijst.", since: "2026-11-18"},
     {e: "🎁", t: "Cadeau geven", d: "Een fles uit je kelder weggeven? Noteer aan wie en waarom. Zo weet je later nog wie je wat schonk, en geef je niemand twee keer dezelfde.", since: "2026-12-21"},
-    {e: "🎀", t: "Cadeau gekregen", d: "Kreeg je een fles? Noteer van wie, en de wijn draagt voortaan “Cadeau van …”. Handig om te bedanken, of om die fles samen open te trekken.", since: "2026-12-24"},
+    {e: "🎀", t: "Cadeau gekregen", d: "Kreeg je een fles? Noteer van wie, en de wijn draagt voortaan “Cadeau van …”. De filter 🎀 Gekregen zet ze per gever op een rij. Handig om te bedanken, of om die fles samen open te trekken.", since: "2026-12-24"},
     {e: "🗓️", t: "Gedronken", d: "Een tijdlijn van elke fles die je opende, per maand. Verkeerd getikt? Pas de datum of de status aan.", since: "2026-11-14"},
     {e: "🧬", t: "Kelder-DNA", d: "Je kelder in één ring: tik op een kleur voor de landen, op een land voor de druiven."},
     {e: "👅", t: "Jouw smaakprofiel", d: "Een wolk met de smaken die terugkomen in de wijnen die je goed scoort, zoals vanille of perzik. Nog in bèta: hoe meer je scoort, hoe beter.", since: "2026-11-15"},
