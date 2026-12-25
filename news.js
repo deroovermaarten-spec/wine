@@ -16,7 +16,8 @@
     {date: "2026-12-25",
       items: [
         "Met de feestdagen staat er bovenaan je kelder een feestelijk kaartje, met een tip voor de dag en per gang een fles uit je eigen kelder: om te klinken, bij het voorgerecht, het hoofdgerecht en het dessert. Tik op een fles om hem te openen, of op “Stel mijn feestmenu samen” voor een volledig menu. Het kaartje komt terug met Kerstmis, oud en nieuw, Valentijn, Pasen, Moederdag en Vaderdag.",
-        "Zien wat je van wie kreeg: in je kelder staat een nieuwe filter 🎀 Gekregen. Die zet al je gekregen flessen per persoon op een rij, met bovenaan wie je de meeste flessen schonk. Tik op een fles om de wijn te bekijken."
+        "Zien wat je van wie kreeg: in je kelder staat een nieuwe filter 🎀 Gekregen. Die zet al je gekregen flessen per persoon op een rij, met bovenaan wie je de meeste flessen schonk. Tik op een fles om de wijn te bekijken.",
+        "Bij Inzichten › Verborgen parels liep een lange wijnnaam buiten het kaartje, waardoor het hele scherm te breed werd. Lange namen worden nu netjes afgekort en de prijs en score blijven zichtbaar."
       ]},
     {date: "2026-12-24",
       items: [
