@@ -200,7 +200,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .searchbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .searchbar.inline{border-color:var(--line)}
 .searchbar.inline:focus-within{border-color:var(--accent)}
-#v_list.searching #factbox,#v_list.searching #tonight,#v_list.searching #drinkbox{display:none}
+#v_list.searching #festbox,#v_list.searching #factbox,#v_list.searching #tonight,#v_list.searching #drinkbox{display:none}
 #searchBtn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
 .tools select{padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;max-width:100%}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -659,6 +659,26 @@ label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:60
 .keep{display:flex;flex-direction:column;gap:10px}
 .box.folded .fhead + .keep{margin-top:10px}
 .box.folded .keep + .keep{margin-top:10px}
+/* Feestdagen: a festive card at the top of the cellar, with a golden edge and a small ornament */
+.fest{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:radial-gradient(120% 160px at 100% 0,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%),var(--surface)}
+.fest::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent))}
+.fest .fhead .sec{font:italic 500 1.25rem/1.2 var(--display)}
+.fest .eyebrow{color:var(--gold)}
+.fest .ftip{margin:0;max-width:62ch}
+.fest .ftip b{display:inline-block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--onaccent);background:var(--accent);border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.fest .fmenu .t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fest .fmenu .fc{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fest .fmenu .dot{display:inline-block;margin-right:6px;vertical-align:1px}
+.fxico{width:44px;height:44px;flex:none;overflow:visible}
+.fxico .fx-ball{fill:var(--accent)}.fxico .fx-cap{fill:var(--gold)}
+.fxico .fx-str,.fxico .fx-glass{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fxico .fx-fill{fill:color-mix(in srgb,var(--gold) 55%,transparent)}
+.fxico .fx-band{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round}
+.fxico .fx-shine{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.75}
+.fxico .fx-spark{stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;animation:fbtw 2.4s ease-in-out infinite}
+.fest[data-feast="kerst"] .fxico{transform-origin:24px 1px;animation:fxswing 4s ease-in-out infinite}
+@keyframes fxswing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.fxico .fx-spark,.fest[data-feast="kerst"] .fxico{animation:none}}
 /* swipe a wine in the cellar */
 .list{position:relative}
 .card.swiping{z-index:1;touch-action:pan-y}
@@ -755,6 +775,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
       <button class="link" type="button" id="searchClose">Sluiten</button>
     </div>
     <p class="hint rohint" id="roHint" hidden></p>
+    <div class="box fest" id="festbox" hidden></div>
     <div class="box fact" id="factbox" hidden></div>
     <div class="box tonight" id="tonight" hidden>
       <div class="askhead"><h2 class="sec">Vraag het aan je kelder</h2>
@@ -1229,6 +1250,7 @@ body.scrolldown #scanBtn{opacity:0;transform:translateY(24px) scale(.9);pointer-
     if(goParam==="drinken") fold.drink = false;
     $("swipeHint").hidden = !(tab==="kelder" && canEdit() && TOUCH && !seenHint() && kelder.some(w=>w.stock>0));
     renderDrinkBox(tab==="kelder" ? kelder : []);
+    renderFeast();
     renderFact();
     renderChat();
 
@@ -2959,6 +2981,111 @@ Laat een lege regel tussen de gerechten. Geen inleiding, geen afsluiter.`;
     }
     pairCtl.delete(w.id);
   }
+
+  // ---------- feestdagen: on a holiday, a card at the top of the cellar with a tip and a bottle per course ----------
+  // Works without Claude or internet: the bottles come from your own cellar (in stock, not too young,
+  // best: drink soon, then on form and well scored, and food that fits the day). "Stel mijn feestmenu samen"
+  // hands the same question to "Vraag het aan je kelder" for a full menu. ?feest=nieuwjaar shows a day for a preview.
+  let feastParam = null; try{ feastParam = new URLSearchParams(location.search).get("feest"); }catch{}
+  const easter = y => { const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); };
+  const nthSunday = (y, mo, n) => { const d = new Date(y, mo, 1); d.setDate(1 + (7 - d.getDay()) % 7 + 7*(n-1)); return d; };
+  const FEASTS = {
+    kerst: {icon:"bauble", eyebrow:"Feestdagen", food:["kalkoen","gevogelte","wild","hert","ree","eend","fazant","kreeft","oester","sint-jakobsvrucht","coquille","zalm","foie","paté","kaas","truffel","champignon","stoofvlees","rund"],
+      title: d => d===24 ? "Kerstavond in je glas" : d===25 ? "Zalig kerstfeest" : d===26 ? "Tweede kerstdag" : "Bijna Kerstmis",
+      courses:[{k:"Om te klinken", c:["mousserend"]}, {k:"Bij het voorgerecht", c:["wit","rose","mousserend"]}, {k:"Bij het hoofdgerecht", c:["rood"]}, {k:"Bij dessert of kaas", c:["dessert"]}],
+      tips:["Leg de bubbels drie uur voor het aperitief in de koelkast, of twintig minuten in een emmer met ijs, water en een handvol zout.",
+        "Reken op ongeveer een halve fles per persoon over de hele avond, en zet er één extra koud voor de gezellige late uurtjes.",
+        "Een stevige rode bij wild of stoofvlees? Zet hem een uur voor het eten open, of giet hem in een karaf. Serveer hem rond 16 à 18 graden, niet warmer.",
+        "Schenk van licht naar zwaar: eerst bubbels, dan wit, dan rood en het zoete als laatste. Zo proef je van elke wijn het beste.",
+        "Restje rode wijn van gisteren? Hij is perfect om de saus van het kerstgebraad af te blussen."],
+      ask:"Stel een kerstmenu samen met wijnen uit mijn kelder: per gang (aperitief, voorgerecht, hoofdgerecht, dessert) één gerecht en de fles die ik erbij open, met één zin waarom."},
+    nieuwjaar: {icon:"flutes", eyebrow:"Oud en nieuw", food:["oester","kreeft","garnaal","zalm","sint-jakobsvrucht","coquille","kaviaar","kaas","hapje","toast","fondue","gourmet","raclette","gevogelte"],
+      title: (d,m) => m===0 ? "Gelukkig nieuwjaar" : d===31 ? "Oudejaarsavond" : "Klaar voor oud en nieuw",
+      courses:[{k:"Om middernacht", c:["mousserend"]}, {k:"Bij de hapjes", c:["wit","rose","mousserend"]}, {k:"Bij gourmet of fondue", c:["rood","wit"]}, {k:"Voor de late uurtjes", c:["dessert","rood"]}],
+      tips:["Een fles bubbels open je met een zucht, niet met een knal: hou de kurk vast en draai aan de fles, niet aan de kurk.",
+        "Schenk bubbels in een tulpvormig wijnglas in plaats van een smalle fluit: je ruikt veel meer en de bubbels blijven even lang.",
+        "Leg de fles voor middernacht al om 21 uur in de koelkast. Bubbels zijn het lekkerst rond 7 à 9 graden.",
+        "Gourmet of fondue? Een frisse, soepele rode of een droge witte doet het beter dan een zware, houtige wijn.",
+        "Op 1 januari is een restje bubbels bij een late brunch heerlijk. Een lepeltje in de hals helpt niet, een goede stop wel."],
+      ask:"Stel een menu voor oudejaarsavond samen met wijnen uit mijn kelder: welke fles bij de hapjes, bij het eten en om middernacht te klinken, met één zin waarom."},
+    valentijn: {icon:"heart", eyebrow:"Valentijn", food:["oester","zalm","chocolade","aardbei","eend","biefstuk","kreeft","truffel"],
+      title: () => "Een fles voor twee",
+      courses:[{k:"Om mee te klinken", c:["mousserend","rose"]}, {k:"Bij het diner", c:["rood","wit"]}, {k:"Bij de chocolade", c:["dessert","rood"]}],
+      tips:["Chocolade en wijn: kies een zoete of versterkte wijn, zoals een port. Een droge rode wordt er bitter van.",
+        "Voor twee personen is een halve fles bubbels of een magnum delen even feestelijk. Een gewone fles wit en een glas zoet is perfect."],
+      ask:"Wat open ik voor een romantisch diner voor twee met Valentijn? Kies uit mijn kelder een fles om te klinken en een bij het eten, met één zin waarom."},
+    pasen: {icon:"egg", eyebrow:"Pasen", food:["lam","asperge","ham","kalf","brunch","kip","zalm"],
+      title: (d, m, off) => off===1 ? "Paasmaandag" : off===0 ? "Vrolijk Pasen" : "Bijna Pasen",
+      courses:[{k:"Bij de paasbrunch", c:["mousserend","wit","rose"]}, {k:"Bij de asperges", c:["wit"]}, {k:"Bij het lamsvlees", c:["rood"]}],
+      tips:["Asperges zijn lastig voor wijn. Een frisse witte zonder hout, zoals een sauvignon blanc of een grüner veltliner, is de veiligste keuze.",
+        "Lamsvlees houdt van een rode met wat kruidigheid: denk aan Rhône, Rioja of een bordeaux van een paar jaar oud."],
+      ask:"Stel een paasmenu samen met wijnen uit mijn kelder, met per gang één gerecht en de fles die ik erbij open, en één zin waarom."},
+    moederdag: {icon:"heart", eyebrow:"Moederdag", food:["brunch","zalm","asperge","kip","dessert","aardbei"],
+      title: () => "Een fles voor mama",
+      courses:[{k:"Om te klinken", c:["mousserend","rose"]}, {k:"Om samen te openen", c:["wit","rood","rose"]}],
+      tips:["Weet je niet wat ze graag drinkt? Een droge rosé of een frisse bubbel valt bijna altijd in de smaak."],
+      ask:"Welke fles uit mijn kelder open ik voor Moederdag, bij een feestelijke lunch? Kies er hoogstens twee, met één zin waarom."},
+    vaderdag: {icon:"heart", eyebrow:"Vaderdag", food:["barbecue","bbq","biefstuk","rund","kaas","worst","lam"],
+      title: () => "Een fles voor papa",
+      courses:[{k:"Bij de barbecue", c:["rood","rose"]}, {k:"Iets bijzonders", c:["rood","dessert","wit"]}],
+      tips:["Barbecue in juni? Een soepele rode mag gerust een kwartiertje in de koelkast. Rond 14 graden is hij op zijn best buiten."],
+      ask:"Welke fles uit mijn kelder open ik voor Vaderdag, bij een barbecue? Kies er hoogstens twee, met één zin waarom."},
+  };
+  function feastToday(){
+    const now = new Date(TODAY + "T12:00"), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    const off = base => Math.round((now - new Date(base.getFullYear(), base.getMonth(), base.getDate(), 12)) / 864e5);
+    const make = (key, offv) => ({key, ...FEASTS[key], id: key + (key==="nieuwjaar" && m===0 ? y-1 : y), title: FEASTS[key].title(d, m, offv)});
+    if(feastParam && FEASTS[feastParam]) return make(feastParam, 0);
+    if(m===11 && d>=20 && d<=26) return make("kerst");
+    if((m===11 && d>=27) || (m===0 && d===1)) return make("nieuwjaar");
+    if(m===1 && d>=12 && d<=14) return make("valentijn");
+    const e = off(easter(y)); if(e>=-3 && e<=1) return make("pasen", e);
+    const md = off(nthSunday(y, 4, 2)); if(md>=-2 && md<=0) return make("moederdag");
+    const vd = off(nthSunday(y, 5, 2)); if(vd>=-2 && vd<=0) return make("vaderdag");
+    return null;
+  }
+  function feastPicks(f){
+    const used = new Set(), food = f.food.map(nrm);
+    const fit = w => { const ds = drinkState(w); if(ds && ds.k===3) return -1;
+      let n = (ds ? [1, 3, 2][ds.k] : 1) + (w.score||0) * .8;
+      const txt = nrm([w.food, w.taste, w.pairing?.text].filter(Boolean).join(" "));
+      if(food.some(k => txt.includes(k))) n += 2;
+      return n; };
+    return f.courses.map(c => {
+      for(const col of c.c){
+        const best = wines.filter(w => w.status==="kelder" && w.stock>0 && w.color===col && !used.has(w.id)).map(w => ({w, n:fit(w)})).filter(x => x.n>=0).sort((a,b) => b.n-a.n)[0];
+        if(best){ used.add(best.w.id); return {c, w:best.w}; }
+      }
+      return null;
+    }).filter(Boolean);
+  }
+  const FEAST_ICONS = {
+    bauble:`<path class="fx-str" d="M24 1v6"/><rect class="fx-cap" x="20" y="7" width="8" height="5" rx="1.2"/><circle class="fx-ball" cx="24" cy="28" r="16"/><path class="fx-band" d="M8.6 24.5c10 4 20.8 4 30.8 0M9 32c10 4 20 4 30 0"/><path class="fx-shine" d="M16 19a10 10 0 0 1 5-4"/>`,
+    flutes:`<path class="fx-glass" d="M14 6h8l-1 14a3 3 0 0 1-6 0zM18 23v15M14 39h8" transform="rotate(-14 18 22)"/><path class="fx-glass" d="M26 6h8l-1 14a3 3 0 0 1-6 0zM30 23v15M26 39h8" transform="rotate(14 30 22)"/><path class="fx-fill" d="M14.6 12h6.8l-.6 8a2.8 2.8 0 0 1-5.6 0z" transform="rotate(-14 18 22)"/><path class="fx-fill" d="M26.6 12h6.8l-.6 8a2.8 2.8 0 0 1-5.6 0z" transform="rotate(14 30 22)"/>`,
+    heart:`<path class="fx-ball" d="M24 41S7 31 7 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 17 5.5C41 31 24 41 24 41z"/><path class="fx-shine" d="M13 17a5 5 0 0 1 4-4"/>`,
+    egg:`<path class="fx-ball" d="M24 4c8 0 15 13 15 23a15 15 0 0 1-30 0C9 17 16 4 24 4z"/><path class="fx-band" d="M10 24l5 3 4.5-3 4.5 3 4.5-3 4.5 3 5-3"/><path class="fx-shine" d="M17 13a9 9 0 0 1 3-4"/>`,
+  };
+  const feastIcon = ic => `<svg class="fxico" viewBox="0 0 48 48" aria-hidden="true"><g class="fx-spark"><path d="M42 6v5M39.5 8.5h5M6 36v4M4 38h4M40 40v3M38.5 41.5h3"/></g>${FEAST_ICONS[ic]||FEAST_ICONS.bauble}</svg>`;
+  function renderFeast(){
+    const box = $("festbox"), f = tab==="kelder" && wines.length ? feastToday() : null;
+    if(!f){ box.hidden = true; return; }
+    box.hidden = false; box.dataset.feast = f.key;
+    const fk = "fest_" + f.id, shut = !!fold[fk];
+    box.classList.toggle("folded", shut);
+    const picks = feastPicks(f), tip = f.tips[dayNum % f.tips.length];
+    const why = w => { const ds = drinkState(w); return ds && ds.k===1 ? "drink snel" : w.score>=4 ? "★".repeat(w.score) : ds && ds.k===2 ? "op dronk" : w.stock + " fl. in huis"; };
+    box.innerHTML = `<button class="fhead" type="button" data-fold="${fk}" aria-expanded="${!shut}"><span class="ft"><span class="eyebrow">${esc(f.eyebrow)}</span><span class="sec">${esc(f.title)}</span>${shut && picks.length ? `<span class="fsum">${picks.length} ${picks.length===1?"fles":"flessen"} uit je kelder klaargezet</span>` : ""}</span>${feastIcon(f.icon)}<span class="chev" aria-hidden="true">▾</span></button>
+      <p class="ftip"><b>Tip</b> ${esc(tip)}</p>
+      ${picks.length ? `<div class="drinkrow fmenu"><span class="eyebrow">Uit je kelder</span>${picks.map(p => `<button class="drink" type="button" data-goto="${p.w.id}"><span class="t"><span class="fc">${esc(p.c.k)}</span><span><span class="dot ${esc(p.w.color)}"></span><b>${esc(p.w.name)}</b>${p.w.vintage?` <span class="vint">${esc(p.w.vintage)}</span>`:""}</span></span><span class="badge ${drinkState(p.w)?.k===1?"b-warn":"b-ok"}">${esc(why(p.w))}</span></button>`).join("")}</div>`
+        : `<p class="hint">Geen passende fles in huis voor deze dag. Misschien een mooie reden om er eentje bij te kopen.</p>`}
+      ${sample ? `<div><button class="btn ghost sm" type="button" data-feastask>Stel mijn feestmenu samen</button></div>` : ""}`;
+  }
+  document.addEventListener("click", e => {
+    if(!e.target.closest("[data-feastask]")) return;
+    const f = feastToday(); if(!f || askCtl) return;
+    ask(f.ask);
+    setTimeout(() => $("tonight").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}), 0);
+  });
 
   // ---------- fact of the day ----------
   const THEMES = ["een druivenras","een wijnstreek","hoe wijn gemaakt wordt","wijn serveren en bewaren","wijngeschiedenis","Italiaanse wijn","wijn en eten","etiketten en wijnwetten","proeven en aroma's","mousserende of zoete wijn","klimaat, bodem en terroir","een bekende wijnmaker of wijnhuis","glazen, kurken en flessen","een minder bekende wijnstreek"];
