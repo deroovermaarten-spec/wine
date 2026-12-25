@@ -13,6 +13,10 @@
  */
 (() => {
   const NEWS = [
+    {date: "2026-12-25",
+      items: [
+        "Met de feestdagen staat er bovenaan je kelder een feestelijk kaartje, met een tip voor de dag en per gang een fles uit je eigen kelder: om te klinken, bij het voorgerecht, het hoofdgerecht en het dessert. Tik op een fles om hem te openen, of op “Stel mijn feestmenu samen” voor een volledig menu. Het kaartje komt terug met Kerstmis, oud en nieuw, Valentijn, Pasen, Moederdag en Vaderdag."
+      ]},
     {date: "2026-12-24",
       items: [
         "Een fles cadeau gekregen? Zet bij het scannen of bewerken “🎁 Cadeau gekregen” aan en vul in van wie. In plaats van waar je hem kocht, zie je dan op de wijn “Cadeau van Jan”, en zoeken op een naam toont wat je van die persoon kreeg."
